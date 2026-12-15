@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ExamCraft - Teacher's Question Paper Builder</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter for UI, Noto Serif & Noto Sans Malayalam for authentic exam typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Noto+Serif+Malayalam:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --paper-font: 'Noto Serif', 'Noto Serif Malayalam', Georgia, serif;
+            --ui-font: 'Inter', 'Noto Sans Malayalam', system-ui, sans-serif;
+        }
+
+        body {
+            font-family: var(--ui-font);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Authentic Exam Paper Typography */
+        .exam-paper {
+            font-family: var(--paper-font);
+            color: #000000;
+            background: #ffffff;
+            line-height: 1.5;
+        }
+
+        .exam-paper.sans-mode {
+            font-family: 'Inter', 'Noto Sans Malayalam', sans-serif;
+        }
+
+        /* A4 Paper Dimensions & Responsive Scaling Container */
+        .a4-sheet {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 16mm 18mm;
+            background: white;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.15), 0 4px 10px -2px rgba(0, 0, 0, 0.08);
+            box-sizing: border-box;
+            transform-origin: top center;
+            transition: transform 0.2s ease;
+        }
+
+        /* Prevent awkward page splits inside a single question when printing */
+        .question-block {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .section-header-block {
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        /* Custom subtle scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* STRICT PRINT MEDIA RULES */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 15mm;
+            }
+
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+
+            /* Hide all app UI, navigation, editor panels, modals, toolbars */
+            .no-print,
+            header,
+            nav,
+            #editor-pane,
+            #preview-toolbar,
+            #mobile-bottom-nav,
+            #toast-container,
+            #confirm-modal {
+                display: none !important;
+            }
+
+            /* Force preview container to full natural flow without scaling or scrollbars */
+            #main-workspace,
+            #preview-pane,
+            #preview-scroll-wrapper,
+            #paper-scale-wrapper {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: transparent !important;
+                transform: none !important;
+            }
+
+            .a4-sheet {
+                width: 100% !important;
+                min-height: auto !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                transform: none !important;
+                border: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- Top App Header -->
+    <header class="bg-indigo-700 text-white shadow-md z-30 shrink-0 no-print">
+        <div class="max-w-screen-2xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5">
+                <div class="bg-white/15 p-2 rounded-xl backdrop-blur-sm">
+                    <i data-lucide="file-text" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">ExamCraft</h1>
+                    <p class="text-[11px] text-indigo-200 hidden sm:block">Question Paper Maker for Teachers</p>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+                <!-- Total Marks Badge -->
+                <div class="bg-indigo-800/80 border border-indigo-500/40 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 text-xs sm:text-sm">
+                    <span class="text-indigo-200 hidden xs:inline">Total:</span>
+                    <span id="header-total-marks" class="font-bold text-amber-300">0</span>
+                    <span class="text-indigo-200 text-xs">Marks</span>
+                </div>
+
+                <!-- Sample Paper Button -->
+                <button onclick="openConfirmModal('sample')" title="Load Sample Paper" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-800 text-white text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Sample</span>
+                </button>
+
+                <!-- Clear All Button -->
+                <button onclick="openConfirmModal('clear')" title="Clear All" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-indigo-600 hover:bg-rose-600 active:bg-rose-700 text-white text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Reset</span>
+                </button>
+
+                <!-- Print / Save PDF Button -->
+                <button onclick="printPaper()" class="px-3 py-2 sm:px-4 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>Print / PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <main id="main-workspace" class="flex-1 flex overflow-hidden relative">
+
+        <!-- LEFT PANE: EDITOR (Visible on Mobile when 'edit' tab active, always visible on lg+) -->
+        <section id="editor-pane" class="w-full lg:w-[46%] xl:w-[44%] bg-slate-50 border-r border-slate-200 flex flex-col h-full overflow-hidden">
+            
+            <!-- Editor Scrollable Area -->
+            <div class="flex-1 overflow-y-auto p-3 sm:p-5 pb-24 lg:pb-8 space-y-5">
+
+                <!-- 1. School & Exam Header Details Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <button type="button" onclick="toggleAccordion('school-details-body', 'school-chevron')" class="w-full px-4 py-3.5 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between text-left">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm">
+                                <i data-lucide="school" class="w-4 h-4"></i>
+                            </span>
+                            <div>
+                                <h2 class="font-semibold text-slate-800 text-sm sm:text-base">School & Exam Details</h2>
+                                <p class="text-xs text-slate-500">Header title, class, subject, time & instructions</p>
+                            </div>
+                        </div>
+                        <i id="school-chevron" data-lucide="chevron-up" class="w-5 h-5 text-slate-400 transition-transform"></i>
+                    </button>
+
+                    <div id="school-details-body" class="p-4 space-y-3.5">
+                        <!-- School Name -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">School / Institution Name *</label>
+                            <input type="text" id="inp-school" oninput="updateMeta('schoolName', this.value)" placeholder="e.g., Govt. Higher Secondary School, Calicut" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-medium transition">
+                        </div>
+
+                        <!-- Sub-header / Place / Affiliation -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Place / Sub-header (Optional)</label>
+                            <input type="text" id="inp-subschool" oninput="updateMeta('subHeader', this.value)" placeholder="e.g., Affiliated to CBSE / Dept. of General Education" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition">
+                        </div>
+
+                        <!-- Exam Title -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Examination Name</label>
+                            <input type="text" id="inp-exam" oninput="updateMeta('examTitle', this.value)" placeholder="e.g., FIRST TERMINAL EXAMINATION 2026" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition">
+                        </div>
+
+                        <!-- Grid: Class & Subject -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Class / Standard</label>
+                                <input type="text" id="inp-class" oninput="updateMeta('className', this.value)" placeholder="e.g., Class X / Std VIII" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Subject</label>
+                                <input type="text" id="inp-subject" oninput="updateMeta('subject', this.value)" placeholder="e.g., Basic Science / മലയാളം" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition">
+                            </div>
+                        </div>
+
+                        <!-- Grid: Date, Time, Max Marks -->
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Date</label>
+                                <input type="text" id="inp-date" oninput="updateMeta('date', this.value)" placeholder="15/12/2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Time</label>
+                                <input type="text" id="inp-time" oninput="updateMeta('duration', this.value)" placeholder="1½ Hrs" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1 flex items-center justify-between">
+                                    <span>Max Marks</span>
+                                </label>
+                                <input type="text" id="inp-maxmarks" oninput="updateMeta('manualMaxMarks', this.value)" placeholder="Auto" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition" title="Leave empty to auto-calculate sum of all questions">
+                            </div>
+                        </div>
+
+                        <!-- General Instructions -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">General Instructions (Optional)</label>
+                            <textarea id="inp-instructions" rows="2" oninput="updateMeta('instructions', this.value)" placeholder="e.g., Answer all questions. Cool-off time of 15 minutes is allotted." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition"></textarea>
+                        </div>
+
+                        <!-- Paper Style Options -->
+                        <div class="pt-1 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
+                            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
+                                <input type="checkbox" id="chk-student-info" onchange="updateMeta('showStudentFields', this.checked)" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                                <span>Show Name & Roll No. line</span>
+                            </label>
+
+                            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg text-xs">
+                                <button type="button" id="btn-font-serif" onclick="setPaperFont('serif')" class="px-2.5 py-1 rounded-md font-medium bg-white shadow-sm text-indigo-700">Classic Serif</button>
+                                <button type="button" id="btn-font-sans" onclick="setPaperFont('sans')" class="px-2.5 py-1 rounded-md font-medium text-slate-600">Modern Sans</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Questions & Sections Builder -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between px-1">
+                        <h2 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                            <i data-lucide="list-ordered" class="w-5 h-5 text-indigo-600"></i>
+                            <span>Questions & Sections</span>
+                            <span id="question-count-badge" class="text-xs font-semibold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">0</span>
+                        </h2>
+                    </div>
+
+                    <!-- Dynamic List of Items (Sections + Questions) -->
+                    <div id="items-container" class="space-y-3.5">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <!-- Add Buttons Bar -->
+                    <div class="grid grid-cols-2 gap-3 pt-2">
+                        <button type="button" onclick="addQuestion()" class="py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+                            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                            <span>Add Question</span>
+                        </button>
+                        <button type="button" onclick="addSection()" class="py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-700 border-2 border-dashed border-slate-300 font-semibold text-sm flex items-center justify-center gap-2 transition">
+                            <i data-lucide="folder-plus" class="w-5 h-5 text-indigo-600"></i>
+                            <span>Add Section</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- RIGHT PANE: LIVE A4 PREVIEW (Hidden on Mobile unless 'preview' tab active, always visible on lg+) -->
+        <section id="preview-pane" class="hidden lg:flex flex-1 flex-col bg-slate-200/90 h-full overflow-hidden">
+            
+            <!-- Preview Top Control Bar -->
+            <div id="preview-toolbar" class="bg-white/90 backdrop-blur-md border-b border-slate-300 px-4 py-2 flex items-center justify-between gap-2 shrink-0 no-print">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700">Live A4 Print Preview</span>
+                </div>
+
+                <!-- Zoom Controls -->
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="adjustZoom(-0.1)" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="Zoom Out">
+                        <i data-lucide="zoom-out" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="fitPaperToScreen()" id="zoom-level-label" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 min-w-[54px] text-center" title="Fit to Screen">
+                        Fit
+                    </button>
+                    <button type="button" onclick="adjustZoom(0.1)" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="Zoom In">
+                        <i data-lucide="zoom-in" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Paper Canvas -->
+            <div id="preview-scroll-wrapper" class="flex-1 overflow-auto p-3 sm:p-6 pb-24 lg:pb-10 flex justify-center items-start">
+                <div id="paper-scale-wrapper" class="origin-top transition-transform duration-150">
+                    <!-- THE ACTUAL A4 QUESTION PAPER -->
+                    <div id="a4-paper" class="a4-sheet exam-paper">
+                        <!-- Dynamically rendered exam paper content -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR (Only visible on < lg screens) -->
+    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-[0_-4px_15px_rgba(0,0,0,0.06)] z-40 no-print">
+        <div class="grid grid-cols-2 h-16">
+            <button type="button" id="tab-btn-edit" onclick="switchMobileTab('edit')" class="flex flex-col items-center justify-center gap-1 text-indigo-600 font-semibold border-t-2 border-indigo-600 bg-indigo-50/40 transition">
+                <i data-lucide="edit-3" class="w-5 h-5"></i>
+                <span class="text-xs">Edit Questions</span>
+            </button>
+            <button type="button" id="tab-btn-preview" onclick="switchMobileTab('preview')" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-medium border-t-2 border-transparent hover:text-slate-800 transition">
+                <div class="relative">
+                    <i data-lucide="eye" class="w-5 h-5"></i>
+                </div>
+                <span class="text-xs">Live Preview</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Custom Confirmation Modal (Replaces window.confirm) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 space-y-4">
+            <div class="flex items-start gap-3">
+                <div id="modal-icon-bg" class="p-2.5 rounded-xl bg-amber-100 text-amber-600 shrink-0">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 id="modal-title" class="font-bold text-slate-900 text-base">Confirm Action</h3>
+                    <p id="modal-desc" class="text-sm text-slate-600 mt-1">Are you sure you want to proceed?</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition">Cancel</button>
+                <button type="button" id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <script>
+        // =========================================================================
+        // STATE MANAGEMENT & DEFAULT SAMPLE DATA
+        // =========================================================================
+        const STORAGE_KEY = 'examcraft_question_paper_v1';
+
+        const SAMPLE_STATE = {
+            meta: {
+                schoolName: "ST. JOSEPH'S HIGHER SECONDARY SCHOOL",
+                subHeader: "Affiliated to Kerala State Board • Kozhikode",
+                examTitle: "FIRST TERMINAL EXAMINATION - 2026",
+                className: "Class IX",
+                subject: "Basic Science / അടിസ്ഥാന ശാസ്ത്രം",
+                date: "15/12/2026",
+                duration: "1½ Hours",
+                manualMaxMarks: "",
+                instructions: "1. First 15 minutes is cool-off time. Read the questions carefully before answering.\n2. Answer all questions. Marks are indicated against each question.",
+                showStudentFields: true,
+                fontStyle: "serif"
+            },
+            items: [
+                {
+                    id: "sec-1",
+                    type: "section",
+                    title: "SECTION A - Objective Type Questions",
+                    subtitle: "Choose the correct answer from the brackets. Each carries 1 mark."
+                },
+                {
+                    id: "q-1",
+                    type: "question",
+                    customNo: "",
+                    text: "Which organelle is known as the 'Powerhouse of the Cell'?\n(കോശത്തിന്റെ പവർഹൗസ് എന്നറിയപ്പെടുന്ന കോശാംഗം ഏതാണ്?)",
+                    marks: 1,
+                    image: null,
+                    imageWidth: "medium",
+                    options: ["Ribosome", "Mitochondria", "Golgi Apparatus", "Lysosome"]
+                },
+                {
+                    id: "q-2",
+                    type: "question",
+                    customNo: "",
+                    text: "The SI unit of Force is _________.",
+                    marks: 1,
+                    image: null,
+                    imageWidth: "medium",
+                    options: ["Joule", "Pascal", "Newton", "Watt"]
+                },
+                {
+                    id: "sec-2",
+                    type: "section",
+                    title: "SECTION B - Short Answer Questions",
+                    subtitle: "Answer any 3 questions in two or three sentences. Each carries 2 marks."
+                },
+                {
+                    id: "q-3",
+                    type: "question",
+                    customNo: "",
+                    text: "Observe the ray diagram of a concave mirror below and state the position and nature of the image formed when the object is placed beyond C.",
+                    marks: 2,
+                    image: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="420" height="150" viewBox="0 0 420 150"><rect width="420" height="150" fill="#ffffff"/><line x1="20" y1="85" x2="380" y2="85" stroke="#1e293b" stroke-width="1.5"/><path d="M 330 20 Q 355 85 330 140" fill="none" stroke="#0f172a" stroke-width="3"/><line x1="335" y1="30" x2="342" y2="25" stroke="#64748b"/><line x1="341" y1="55" x2="348" y2="50" stroke="#64748b"/><line x1="343" y1="85" x2="350" y2="80" stroke="#64748b"/><line x1="341" y1="115" x2="348" y2="110" stroke="#64748b"/><line x1="335" y1="135" x2="342" y2="130" stroke="#64748b"/><circle cx="210" cy="85" r="3" fill="#dc2626"/><text x="205" y="103" font-family="serif" font-size="13" font-weight="bold">C</text><circle cx="275" cy="85" r="3" fill="#dc2626"/><text x="270" y="103" font-family="serif" font-size="13" font-weight="bold">F</text><text x="348" y="89" font-family="serif" font-size="13" font-weight="bold">P</text><line x1="140" y1="85" x2="140" y2="42" stroke="#2563eb" stroke-width="2.5"/><polygon points="140,38 136,46 144,46" fill="#2563eb"/><text x="122" y="34" font-family="serif" font-size="12">Object</text></svg>`),
+                    imageWidth: "large",
+                    options: []
+                },
+                {
+                    id: "q-4",
+                    type: "question",
+                    customNo: "",
+                    text: "Write two differences between speed and velocity.\n(വേഗതയും പ്രവേഗവും തമ്മിലുള്ള രണ്ട് വ്യത്യാസങ്ങൾ എഴുതുക.)",
+                    marks: 2,
+                    image: null,
+                    imageWidth: "medium",
+                    options: []
+                },
+                {
+                    id: "sec-3",
+                    type: "section",
+                    title: "SECTION C - Essay Question",
+                    subtitle: ""
+                },
+                {
+                    id: "q-5",
+                    type: "question",
+                    customNo: "",
+                    text: "Explain Newton's Second Law of Motion and derive the equation F = ma. Calculate the force required to accelerate a car of mass 1000 kg at 2 m/s².",
+                    marks: 4,
+                    image: null,
+                    imageWidth: "medium",
+                    options: []
+                }
+            ]
+        };
+
+        let appState = null;
+        let currentMobileTab = 'edit';
+        let currentZoom = 1;
+        let isAutoFit = true;
+        let pendingModalAction = null;
+
+        // =========================================================================
+        // INITIALIZATION & PERSISTENCE
+        // =========================================================================
+        function initApp() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    appState = JSON.parse(saved);
+                } else {
+                    appState = JSON.parse(JSON.stringify(SAMPLE_STATE));
+                }
+            } catch (e) {
+                console.error("Failed to load saved state:", e);
+                appState = JSON.parse(JSON.stringify(SAMPLE_STATE));
+            }
+
+            syncMetaInputs();
+            renderEditorItems();
+            renderPreviewPaper();
+            lucide.createIcons();
+
+            // Fit A4 paper cleanly on initial load and window resize
+            setTimeout(fitPaperToScreen, 50);
+            window.addEventListener('resize', () => {
+                if (isAutoFit) fitPaperToScreen();
+            });
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                // Handle localStorage quota exceeded (e.g., if many huge images were uploaded)
+                showToast("Storage full! Consider using smaller images.", "error");
+            }
+        }
+
+        function syncMetaInputs() {
+            const m = appState.meta;
+            document.getElementById('inp-school').value = m.schoolName || '';
+            document.getElementById('inp-subschool').value = m.subHeader || '';
+            document.getElementById('inp-exam').value = m.examTitle || '';
+            document.getElementById('inp-class').value = m.className || '';
+            document.getElementById('inp-subject').value = m.subject || '';
+            document.getElementById('inp-date').value = m.date || '';
+            document.getElementById('inp-time').value = m.duration || '';
+            document.getElementById('inp-maxmarks').value = m.manualMaxMarks || '';
+            document.getElementById('inp-instructions').value = m.instructions || '';
+            document.getElementById('chk-student-info').checked = !!m.showStudentFields;
+            updateFontButtonsUI(m.fontStyle || 'serif');
+        }
+
+        // =========================================================================
+        // META & SETTINGS UPDATES
+        // =========================================================================
+        function updateMeta(key, value) {
+            appState.meta[key] = value;
+            saveState();
+            renderPreviewPaper();
+        }
+
+        function setPaperFont(style) {
+            appState.meta.fontStyle = style;
+            updateFontButtonsUI(style);
+            saveState();
+            renderPreviewPaper();
+        }
+
+        function updateFontButtonsUI(style) {
+            const serifBtn = document.getElementById('btn-font-serif');
+            const sansBtn = document.getElementById('btn-font-sans');
+            if (style === 'sans') {
+                sansBtn.className = "px-2.5 py-1 rounded-md font-medium bg-white shadow-sm text-indigo-700";
+                serifBtn.className = "px-2.5 py-1 rounded-md font-medium text-slate-600";
+            } else {
+                serifBtn.className = "px-2.5 py-1 rounded-md font-medium bg-white shadow-sm text-indigo-700";
+                sansBtn.className = "px-2.5 py-1 rounded-md font-medium text-slate-600";
+            }
+        }
+
+        // =========================================================================
+        // QUESTIONS & SECTIONS CRUD OPERATIONS
+        // =========================================================================
+        function generateId(prefix) {
+            return `${prefix}-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
+        }
+
+        function addQuestion() {
+            const newQ = {
+                id: generateId('q'),
+                type: 'question',
+                customNo: '',
+                text: '',
+                marks: 1,
+                image: null,
+                imageWidth: 'medium',
+                options: []
+            };
+            appState.items.push(newQ);
+            saveState();
+            renderEditorItems();
+            renderPreviewPaper();
+            showToast("New question added", "success");
+
+            // Focus the newly added question's textarea
+            setTimeout(() => {
+                const el = document.getElementById(`q-text-${newQ.id}`);
+                if (el) {
+                    el.focus();
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 60);
+        }
+
+        function addSection() {
+            const newSec = {
+                id: generateId('sec'),
+                type: 'section',
+                title: 'SECTION - New Part',
+                subtitle: ''
+            };
+            appState.items.push(newSec);
+            saveState();
+            renderEditorItems();
+            renderPreviewPaper();
+            showToast("Section header added", "success");
+        }
+
+        function updateItem(id, field, value) {
+            const item = appState.items.find(i => i.id === id);
+            if (!item) return;
+            item[field] = value;
+            saveState();
+            renderPreviewPaper();
+        }
+
+        function deleteItem(id) {
+            appState.items = appState.items.filter(i => i.id !== id);
+            saveState();
+            renderEditorItems();
+            renderPreviewPaper();
+            showToast("Item removed", "info");
+        }
+
+        function moveItem(index, direction) {
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= appState.items.length) return;
+            const temp = appState.items[index];
+            appState.items[index] = appState.items[targetIndex];
+            appState.items[targetIndex] = temp;
+            saveState();
+            renderEditorItems();
+            renderPreviewPaper();
+        }
+
+        // MCQ Options Management
+        function toggleOptions(id) {
+            const item = appState.items.find(i => i.id === id);
+            if (!item) return;
+            if (item.options && item.options.length > 0) {
+                item.options = [];
+            } else {
+                item.options = ["", "", "", ""];
+            }
+            saveState();
+            renderEditorItems();
+            renderPreviewPaper();
+        }
+
+        function updateOption(id, optIndex, value) {
+            const item = appState.items.find(i => i.id === id);
+            if (!item || !item.options) return;
+            item.options[optIndex] = value;
+            saveState();
+            renderPreviewPaper();
+        }
+
+        function addOptionField(id) {
+            const item = appState.items.find(i => i.id === id);
+            if (!item) return;
+            if (!item.options) item.options = [];
+            if (item.options.length >= 6) return;
+            item.options.push("");
+            saveState();
+            renderEditorItems();
+            renderPreviewPaper();
+        }
+
+        function removeOptionField(id, optIndex) {
+            const item = appState.items.find(i => i.id === id);
+            if (!item || !item.options) return;
+            item.options.splice(optIndex, 1);
+            saveState();
+            renderEditorItems();
+            renderPreviewPaper();
+        }
+
+        // =========================================================================
+        // IMAGE UPLOAD & CLIENT-SIDE COMPRESSION (For Mobile Photos)
+        // =========================================================================
+        function handleImageUpload(id, inputEl) {
+            const file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    // Resize large phone camera photos to max 900px width for crisp print & fast localStorage
+                    const MAX_WIDTH = 900;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > MAX_WIDTH) {
+                        height = Math.round((height * MAX_WIDTH) / width);
+                        width = MAX_WIDTH;
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = "#ffffff";
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    updateItem(id, 'image', compressedDataUrl);
+                    renderEditorItems();
+                    showToast("Image attached to question", "success");
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeImage(id) {
+            updateItem(id, 'image', null);
+            renderEditorItems();
+        }
+
+        // =========================================================================
+        // RENDER EDITOR CARDS
+        // =========================================================================
+        function renderEditorItems() {
+            const container = document.getElementById('items-container');
+            container.innerHTML = '';
+
+            let qCounter = 0;
+
+            if (appState.items.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border-2 border-dashed border-slate-200 p-8 text-center space-y-2">
+                        <div class="w-12 h-12 rounded-full bg-indigo-50 text-indigo-500 flex items-center justify-center mx-auto">
+                            <i data-lucide="file-plus-2" class="w-6 h-6"></i>
+                        </div>
+                        <p class="font-semibold text-slate-700 text-sm">No questions added yet</p>
+                        <p class="text-xs text-slate-500">Tap "Add Question" below to start building your paper.</p>
+                    </div>
+                `;
+                document.getElementById('question-count-badge').textContent = '0';
+                lucide.createIcons();
+                return;
+            }
+
+            appState.items.forEach((item, index) => {
+                const isFirst = index === 0;
+                const isLast = index === appState.items.length - 1;
+
+                if (item.type === 'section') {
+                    const secCard = document.createElement('div');
+                    secCard.className = "bg-indigo-50/70 rounded-2xl border border-indigo-200 p-3.5 sm:p-4 space-y-2.5 shadow-2xs";
+                    secCard.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded-lg">
+                                <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                                Section Header
+                            </span>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="moveItem(${index}, -1)" ${isFirst ? 'disabled' : ''} class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 disabled:opacity-30 hover:bg-slate-100" title="Move Up">
+                                    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="moveItem(${index}, 1)" ${isLast ? 'disabled' : ''} class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 disabled:opacity-30 hover:bg-slate-100" title="Move Down">
+                                    <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="deleteItem('${item.id}')" class="p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 ml-1" title="Delete Section">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <input type="text" value="${escapeHtml(item.title)}" oninput="updateItem('${item.id}', 'title', this.value)" placeholder="Section Title (e.g., PART A - Answer all questions)" class="w-full px-3 py-2 rounded-xl bg-white border border-indigo-200 focus:border-indigo-500 outline-none text-sm font-bold text-slate-800">
+                        <input type="text" value="${escapeHtml(item.subtitle || '')}" oninput="updateItem('${item.id}', 'subtitle', this.value)" placeholder="Section instruction (Optional, e.g., Each question carries 2 marks)" class="w-full px-3 py-1.5 rounded-xl bg-white border border-indigo-100 focus:border-indigo-500 outline-none text-xs text-slate-600">
+                    `;
+                    container.appendChild(secCard);
+                } else {
+                    qCounter++;
+                    const displayNo = item.customNo ? item.customNo : qCounter;
+                    const hasOptions = item.options && item.options.length > 0;
+
+                    const qCard = document.createElement('div');
+                    qCard.className = "bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 space-y-3 shadow-sm hover:border-indigo-200 transition";
+                    
+                    let optionsHtml = '';
+                    if (hasOptions) {
+                        const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                        optionsHtml = `
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-semibold text-slate-600">MCQ Options</span>
+                                    ${item.options.length < 6 ? `<button type="button" onclick="addOptionField('${item.id}')" class="text-xs text-indigo-600 font-semibold hover:underline">+ Add Option</button>` : ''}
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    ${item.options.map((opt, oIdx) => `
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="w-6 h-6 rounded-md bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">${letters[oIdx] || oIdx + 1}</span>
+                                            <input type="text" value="${escapeHtml(opt)}" oninput="updateOption('${item.id}', ${oIdx}, this.value)" placeholder="Option ${letters[oIdx]}" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 focus:border-indigo-500 outline-none text-xs bg-white">
+                                            ${item.options.length > 2 ? `<button type="button" onclick="removeOptionField('${item.id}', ${oIdx})" class="text-slate-400 hover:text-rose-500 p-1"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    let imageHtml = '';
+                    if (item.image) {
+                        imageHtml = `
+                            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-center gap-3">
+                                <img src="${item.image}" alt="Question diagram" class="h-20 w-auto object-contain rounded-lg border border-slate-200 bg-white p-1">
+                                <div class="flex-1 flex flex-wrap items-center justify-between gap-2 w-full">
+                                    <div class="flex items-center gap-1 text-xs">
+                                        <span class="text-slate-500 font-medium mr-1">Size:</span>
+                                        ${['small', 'medium', 'large'].map(sz => `
+                                            <button type="button" onclick="updateItem('${item.id}', 'imageWidth', '${sz}'); renderEditorItems();" class="px-2 py-1 rounded-md capitalize font-medium ${item.imageWidth === sz ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-600'}">${sz}</button>
+                                        `).join('')}
+                                    </div>
+                                    <button type="button" onclick="removeImage('${item.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-semibold flex items-center gap-1">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    qCard.innerHTML = `
+                        <!-- Question Card Top Bar -->
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold text-xs">Q.${displayNo}</span>
+                                <input type="text" value="${escapeHtml(item.customNo || '')}" oninput="updateItem('${item.id}', 'customNo', this.value)" placeholder="No." title="Custom Question Number (e.g., 1a)" class="w-12 px-2 py-1 rounded-lg border border-slate-200 text-xs text-center focus:border-indigo-500 outline-none">
+                            </div>
+
+                            <!-- Marks Input & Reorder Controls -->
+                            <div class="flex items-center gap-1.5">
+                                <div class="flex items-center bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">
+                                    <span class="text-[11px] font-semibold text-amber-800 mr-1">Marks:</span>
+                                    <input type="number" step="0.5" min="0" value="${item.marks}" oninput="updateItem('${item.id}', 'marks', parseFloat(this.value) || 0)" class="w-12 bg-white border border-amber-300 rounded px-1.5 py-0.5 text-xs font-bold text-slate-900 text-center focus:outline-none">
+                                </div>
+
+                                <button type="button" onclick="moveItem(${index}, -1)" ${isFirst ? 'disabled' : ''} class="p-1.5 rounded-lg border border-slate-200 text-slate-600 disabled:opacity-30 hover:bg-slate-100" title="Move Up">
+                                    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="moveItem(${index}, 1)" ${isLast ? 'disabled' : ''} class="p-1.5 rounded-lg border border-slate-200 text-slate-600 disabled:opacity-30 hover:bg-slate-100" title="Move Down">
+                                    <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="deleteItem('${item.id}')" class="p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50" title="Delete Question">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Question Textarea -->
+                        <div>
+                            <textarea id="q-text-${item.id}" rows="2" oninput="updateItem('${item.id}', 'text', this.value)" placeholder="Type question here (English / മലയാളം)..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm leading-relaxed transition">${escapeHtml(item.text)}</textarea>
+                        </div>
+
+                        <!-- Attached Image Preview (if any) -->
+                        ${imageHtml}
+
+                        <!-- MCQ Options (if enabled) -->
+                        ${optionsHtml}
+
+                        <!-- Question Action Chips (Add Image / Add MCQ Options) -->
+                        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 text-xs font-semibold transition">
+                                <i data-lucide="image-plus" class="w-3.5 h-3.5 text-indigo-600"></i>
+                                <span>${item.image ? 'Change Image' : 'Add Image'}</span>
+                                <input type="file" accept="image/*" onchange="handleImageUpload('${item.id}', this)" class="hidden">
+                            </label>
+
+                            <button type="button" onclick="toggleOptions('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl ${hasOptions ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} text-xs font-semibold transition">
+                                <i data-lucide="list-checks" class="w-3.5 h-3.5 text-indigo-600"></i>
+                                <span>${hasOptions ? 'Remove Options' : 'Add MCQ Options'}</span>
+                            </button>
+                        </div>
+                    `;
+
+                    container.appendChild(qCard);
+                }
+            });
+
+            document.getElementById('question-count-badge').textContent = qCounter;
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // RENDER LIVE A4 QUESTION PAPER PREVIEW
+        // =========================================================================
+        function renderPreviewPaper() {
+            const paper = document.getElementById('a4-paper');
+            const m = appState.meta;
+
+            // Font class toggle
+            if (m.fontStyle === 'sans') {
+                paper.classList.add('sans-mode');
+            } else {
+                paper.classList.remove('sans-mode');
+            }
+
+            // Calculate total marks automatically
+            let calculatedMarks = 0;
+            appState.items.forEach(item => {
+                if (item.type === 'question') {
+                    calculatedMarks += (parseFloat(item.marks) || 0);
+                }
+            });
+            // Format cleanly (avoid floating point issues like 2.5000001)
+            calculatedMarks = Math.round(calculatedMarks * 100) / 100;
+            document.getElementById('header-total-marks').textContent = calculatedMarks;
+
+            const displayMaxMarks = (m.manualMaxMarks && m.manualMaxMarks.trim() !== '')
+                ? m.manualMaxMarks.trim()
+                : calculatedMarks;
+
+            // Student Name / Roll No block
+            const studentFieldsHtml = m.showStudentFields ? `
+                <div class="grid grid-cols-12 gap-4 text-[13px] pt-2.5 pb-1 border-b border-black">
+                    <div class="col-span-7 flex items-end gap-1.5">
+                        <span class="font-semibold shrink-0">Name:</span>
+                        <span class="flex-1 border-b border-dotted border-black mb-1"></span>
+                    </div>
+                    <div class="col-span-3 flex items-end gap-1.5">
+                        <span class="font-semibold shrink-0">Class/Div:</span>
+                        <span class="flex-1 border-b border-dotted border-black mb-1"></span>
+                    </div>
+                    <div class="col-span-2 flex items-end gap-1.5">
+                        <span class="font-semibold shrink-0">Roll No:</span>
+                        <span class="flex-1 border-b border-dotted border-black mb-1"></span>
+                    </div>
+                </div>
+            ` : '';
+
+            // General Instructions block
+            const instructionsHtml = (m.instructions && m.instructions.trim() !== '') ? `
+                <div class="py-2 border-b border-black text-[12.5px] leading-snug">
+                    <span class="font-bold underline">General Instructions:</span>
+                    <div class="mt-0.5 whitespace-pre-line">${escapeHtml(m.instructions)}</div>
+                </div>
+            ` : '';
+
+            // Questions & Sections HTML
+            let qNum = 0;
+            const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+            const bodyItemsHtml = appState.items.map(item => {
+                if (item.type === 'section') {
+                    return `
+                        <div class="section-header-block mt-5 mb-2.5 text-center">
+                            <h3 class="font-bold text-[15px] uppercase tracking-wide underline underline-offset-4">${escapeHtml(item.title)}</h3>
+                            ${item.subtitle ? `<p class="text-[12.5px] italic mt-0.5">${escapeHtml(item.subtitle)}</p>` : ''}
+                        </div>
+                    `;
+                } else {
+                    qNum++;
+                    const labelNo = item.customNo && item.customNo.trim() !== '' ? item.customNo.trim() : qNum;
+                    const marksVal = parseFloat(item.marks) || 0;
+
+                    // Image width mapping
+                    let imgWidthClass = 'max-w-[55%]';
+                    if (item.imageWidth === 'small') imgWidthClass = 'max-w-[32%]';
+                    if (item.imageWidth === 'large') imgWidthClass = 'max-w-[85%]';
+
+                    const imgBlock = item.image ? `
+                        <div class="my-2">
+                            <img src="${item.image}" alt="Figure" class="${imgWidthClass} max-h-[240px] object-contain border border-neutral-300 p-1">
+                        </div>
+                    ` : '';
+
+                    const optsBlock = (item.options && item.options.length > 0) ? `
+                        <div class="grid grid-cols-2 gap-x-6 gap-y-1 mt-1.5 pl-1 text-[13.5px]">
+                            ${item.options.map((opt, idx) => `
+                                <div class="flex items-start gap-1.5">
+                                    <span class="font-semibold">(${letters[idx] || idx + 1})</span>
+                                    <span>${escapeHtml(opt || '........')}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : '';
+
+                    return `
+                        <div class="question-block py-2 flex items-start justify-between gap-4 text-[14px]">
+                            <div class="flex items-start gap-2.5 flex-1">
+                                <span class="font-bold shrink-0 min-w-[24px]">${escapeHtml(String(labelNo))}.</span>
+                                <div class="flex-1">
+                                    <div class="whitespace-pre-line">${escapeHtml(item.text || '(Empty Question)')}</div>
+                                    ${imgBlock}
+                                    ${optsBlock}
+                                </div>
+                            </div>
+                            <div class="font-bold shrink-0 text-right min-w-[36px] text-[13.5px]">
+                                ${marksVal > 0 ? `(${marksVal})` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+
+            // Assemble Full Formal Question Paper
+            paper.innerHTML = `
+                <!-- FORMAL HEADER -->
+                <div class="text-center border-b-2 border-black pb-2.5">
+                    <h1 class="text-[20px] font-bold uppercase tracking-wide leading-tight">
+                        ${escapeHtml(m.schoolName || 'SCHOOL / INSTITUTION NAME')}
+                    </h1>
+                    ${m.subHeader ? `<p class="text-[12.5px] mt-0.5">${escapeHtml(m.subHeader)}</p>` : ''}
+                    ${m.examTitle ? `<h2 class="text-[15.5px] font-bold uppercase mt-1.5 tracking-wider">${escapeHtml(m.examTitle)}</h2>` : ''}
+                </div>
+
+                <!-- METADATA BAR (Class, Subject, Date, Time, Max Marks) -->
+                <div class="py-2 border-b-2 border-black text-[13.5px] font-semibold space-y-1">
+                    <div class="flex justify-between items-center gap-2">
+                        <div>Class: <span class="font-bold">${escapeHtml(m.className || '______')}</span></div>
+                        <div>Subject: <span class="font-bold">${escapeHtml(m.subject || '____________')}</span></div>
+                        <div>Max. Marks: <span class="font-bold">${escapeHtml(String(displayMaxMarks))}</span></div>
+                    </div>
+                    <div class="flex justify-between items-center gap-2 text-[13px]">
+                        <div>Date: <span class="font-normal">${escapeHtml(m.date || '__________')}</span></div>
+                        <div>Time: <span class="font-normal">${escapeHtml(m.duration || '________')}</span></div>
+                    </div>
+                </div>
+
+                <!-- OPTIONAL STUDENT INFO -->
+                ${studentFieldsHtml}
+
+                <!-- GENERAL INSTRUCTIONS -->
+                ${instructionsHtml}
+
+                <!-- QUESTIONS BODY -->
+                <div class="mt-3 space-y-0.5">
+                    ${bodyItemsHtml || '<p class="text-center text-neutral-400 italic py-12">Your questions will appear here live as you type...</p>'}
+                </div>
+
+                <!-- FOOTER END MARKER -->
+                ${appState.items.length > 0 ? `
+                    <div class="mt-8 pt-3 border-t border-neutral-400 text-center text-[12px] font-semibold tracking-widest">
+                        *** END OF QUESTION PAPER ***
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        // =========================================================================
+        // MOBILE NAVIGATION & RESPONSIVE A4 SCALING
+        // =========================================================================
+        function switchMobileTab(tab) {
+            currentMobileTab = tab;
+            const editorPane = document.getElementById('editor-pane');
+            const previewPane = document.getElementById('preview-pane');
+            const editBtn = document.getElementById('tab-btn-edit');
+            const previewBtn = document.getElementById('tab-btn-preview');
+
+            if (tab === 'edit') {
+                editorPane.classList.remove('hidden');
+                previewPane.classList.add('hidden');
+                previewPane.classList.remove('flex');
+
+                editBtn.className = "flex flex-col items-center justify-center gap-1 text-indigo-600 font-semibold border-t-2 border-indigo-600 bg-indigo-50/40 transition";
+                previewBtn.className = "flex flex-col items-center justify-center gap-1 text-slate-500 font-medium border-t-2 border-transparent hover:text-slate-800 transition";
+            } else {
+                editorPane.classList.add('hidden');
+                previewPane.classList.remove('hidden');
+                previewPane.classList.add('flex');
+
+                previewBtn.className = "flex flex-col items-center justify-center gap-1 text-indigo-600 font-semibold border-t-2 border-indigo-600 bg-indigo-50/40 transition";
+                editBtn.className = "flex flex-col items-center justify-center gap-1 text-slate-500 font-medium border-t-2 border-transparent hover:text-slate-800 transition";
+
+                // Recalculate scale now that preview container is visible
+                isAutoFit = true;
+                setTimeout(fitPaperToScreen, 20);
+            }
+        }
+
+        function fitPaperToScreen() {
+            const wrapper = document.getElementById('preview-scroll-wrapper');
+            const scaleTarget = document.getElementById('paper-scale-wrapper');
+            const a4Sheet = document.getElementById('a4-paper');
+            if (!wrapper || !scaleTarget || !a4Sheet) return;
+
+            // Available width inside preview wrapper (minus horizontal padding)
+            const availableWidth = wrapper.clientWidth - 28;
+            if (availableWidth <= 0) return;
+
+            // A4 sheet natural width in pixels (~794px at 96dpi)
+            const naturalWidth = a4Sheet.offsetWidth || 794;
+
+            let scale = availableWidth / naturalWidth;
+            // Cap max auto-fit scale at 1.05 on wide desktops so it stays crisp
+            if (scale > 1.05) scale = 1.05;
+            if (scale < 0.32) scale = 0.32;
+
+            currentZoom = scale;
+            isAutoFit = true;
+            applyPaperScale();
+        }
+
+        function adjustZoom(delta) {
+            isAutoFit = false;
+            currentZoom = Math.min(1.5, Math.max(0.35, currentZoom + delta));
+            applyPaperScale();
+        }
+
+        function applyPaperScale() {
+            const scaleTarget = document.getElementById('paper-scale-wrapper');
+            const a4Sheet = document.getElementById('a4-paper');
+            const label = document.getElementById('zoom-level-label');
+
+            scaleTarget.style.transform = `scale(${currentZoom})`;
+            // Adjust wrapper height so scaled element doesn't leave giant empty scroll space below
+            const scaledHeight = a4Sheet.offsetHeight * currentZoom;
+            scaleTarget.style.height = `${scaledHeight}px`;
+
+            label.textContent = isAutoFit ? 'Fit' : `${Math.round(currentZoom * 100)}%`;
+        }
+
+        // =========================================================================
+        // PRINT / EXPORT PDF
+        // =========================================================================
+        function printPaper() {
+            // Ensure preview content is up-to-date before calling print
+            renderPreviewPaper();
+            window.print();
+        }
+
+        // =========================================================================
+        // ACCORDION, MODALS & TOAST HELPERS
+        // =========================================================================
+        function toggleAccordion(bodyId, chevronId) {
+            const body = document.getElementById(bodyId);
+            const chevron = document.getElementById(chevronId);
+            body.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        function openConfirmModal(actionType) {
+            pendingModalAction = actionType;
+            const modal = document.getElementById('confirm-modal');
+            const title = document.getElementById('modal-title');
+            const desc = document.getElementById('modal-desc');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+
+            if (actionType === 'sample') {
+                title.textContent = "Load Sample Question Paper?";
+                desc.textContent = "This will replace your current content with a pre-built English & Malayalam Science sample paper.";
+                confirmBtn.className = "px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition";
+                confirmBtn.textContent = "Load Sample";
+            } else {
+                title.textContent = "Reset & Clear All?";
+                desc.textContent = "This will clear all questions and start a fresh blank question paper.";
+                confirmBtn.className = "px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition";
+                confirmBtn.textContent = "Clear Everything";
+            }
+
+            confirmBtn.onclick = executeModalAction;
+            modal.classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            pendingModalAction = null;
+        }
+
+        function executeModalAction() {
+            if (pendingModalAction === 'sample') {
+                appState = JSON.parse(JSON.stringify(SAMPLE_STATE));
+                showToast("Sample question paper loaded", "success");
+            } else if (pendingModalAction === 'clear') {
+                appState = {
+                    meta: {
+                        schoolName: "",
+                        subHeader: "",
+                        examTitle: "",
+                        className: "",
+                        subject: "",
+                        date: "",
+                        duration: "",
+                        manualMaxMarks: "",
+                        instructions: "",
+                        showStudentFields: false,
+                        fontStyle: "serif"
+                    },
+                    items: [
+                        {
+                            id: generateId('q'),
+                            type: 'question',
+                            customNo: '',
+                            text: '',
+                            marks: 1,
+                            image: null,
+                            imageWidth: 'medium',
+                            options: []
+                        }
+                    ]
+                };
+                showToast("Cleared all fields", "info");
+            }
+
+            saveState();
+            syncMetaInputs();
+            renderEditorItems();
+            renderPreviewPaper();
+            closeConfirmModal();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `${bgColors[type] || bgColors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 transform translate-y-0 opacity-100`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Start App on Window Load
+        window.onload = initApp;
+    </script>
+</body>
+</html>
