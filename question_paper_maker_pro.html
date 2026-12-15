@@ -1,0 +1,2495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ExamCraft - Teacher's Question Paper Builder</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter for UI, Noto Serif & Noto Sans Malayalam for authentic exam typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Noto+Serif+Malayalam:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --paper-font: 'Noto Serif', 'Noto Serif Malayalam', Georgia, serif;
+            --ui-font: 'Inter', 'Noto Sans Malayalam', system-ui, sans-serif;
+            --brand-primary: #4338ca;
+            --brand-primary-hover: #3730a3;
+            --brand-secondary: #4f46e5;
+            --brand-soft: #eef2ff;
+            --brand-border: #c7d2fe;
+            --paper-bg: #ffffff;
+            --paper-ink: #000000;
+            --app-bg: #f1f5f9;
+            --pane-bg: #f8fafc;
+            --preview-bg: #e2e8f0;
+        }
+
+        /* =========================================================
+           SKIN DEFINITIONS (5 Curated Themes)
+           ========================================================= */
+        body[data-skin="indigo"] {
+            --brand-primary: #4338ca;
+            --brand-primary-hover: #3730a3;
+            --brand-secondary: #4f46e5;
+            --brand-soft: #eef2ff;
+            --brand-border: #c7d2fe;
+            --paper-bg: #ffffff;
+            --paper-ink: #000000;
+            --app-bg: #f1f5f9;
+            --pane-bg: #f8fafc;
+            --preview-bg: #e2e8f0;
+        }
+
+        body[data-skin="emerald"] {
+            --brand-primary: #047857;
+            --brand-primary-hover: #065f46;
+            --brand-secondary: #059669;
+            --brand-soft: #ecfdf5;
+            --brand-border: #a7f3d0;
+            --paper-bg: #ffffff;
+            --paper-ink: #022c22;
+            --app-bg: #f0fdf4;
+            --pane-bg: #f6fdf9;
+            --preview-bg: #d1fae5;
+        }
+
+        body[data-skin="crimson"] {
+            --brand-primary: #9f1239;
+            --brand-primary-hover: #881337;
+            --brand-secondary: #be123c;
+            --brand-soft: #fff1f2;
+            --brand-border: #fecdd3;
+            --paper-bg: #ffffff;
+            --paper-ink: #1c050c;
+            --app-bg: #fff5f6;
+            --pane-bg: #fffafb;
+            --preview-bg: #ffe4e6;
+        }
+
+        body[data-skin="parchment"] {
+            --brand-primary: #92400e;
+            --brand-primary-hover: #78350f;
+            --brand-secondary: #b45309;
+            --brand-soft: #fef3c7;
+            --brand-border: #fde68a;
+            --paper-bg: #faf6ee;
+            --paper-ink: #1c1917;
+            --app-bg: #f5efe6;
+            --pane-bg: #faf7f2;
+            --preview-bg: #e7dec8;
+        }
+
+        body[data-skin="midnight"] {
+            --brand-primary: #1e293b;
+            --brand-primary-hover: #0f172a;
+            --brand-secondary: #6366f1;
+            --brand-soft: #1e293b;
+            --brand-border: #334155;
+            --paper-bg: #ffffff;
+            --paper-ink: #000000;
+            --app-bg: #0f172a;
+            --pane-bg: #0f172a;
+            --preview-bg: #1e293b;
+        }
+
+        body {
+            font-family: var(--ui-font);
+            background-color: var(--app-bg);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Theme utility helpers */
+        .skin-header {
+            background-color: var(--brand-primary) !important;
+        }
+        .skin-btn-primary {
+            background-color: var(--brand-secondary) !important;
+            color: #ffffff !important;
+        }
+        .skin-btn-primary:hover {
+            background-color: var(--brand-primary-hover) !important;
+        }
+        .skin-badge-soft {
+            background-color: var(--brand-soft) !important;
+            color: var(--brand-secondary) !important;
+            border-color: var(--brand-border) !important;
+        }
+        .skin-pane-bg {
+            background-color: var(--pane-bg) !important;
+        }
+        .skin-preview-bg {
+            background-color: var(--preview-bg) !important;
+        }
+
+        /* Dark skin adjustments for editor cards */
+        body[data-skin="midnight"] #editor-pane,
+        body[data-skin="midnight"] #history-view,
+        body[data-skin="midnight"] #profile-view {
+            color: #f1f5f9;
+        }
+        body[data-skin="midnight"] #editor-pane .bg-white,
+        body[data-skin="midnight"] #history-view .bg-white,
+        body[data-skin="midnight"] #profile-view .bg-white {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        body[data-skin="midnight"] #editor-pane .bg-slate-50,
+        body[data-skin="midnight"] #editor-pane .bg-slate-50\/80,
+        body[data-skin="midnight"] #history-view .bg-slate-50,
+        body[data-skin="midnight"] #profile-view .bg-slate-50 {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+        }
+        body[data-skin="midnight"] #editor-pane input,
+        body[data-skin="midnight"] #editor-pane textarea,
+        body[data-skin="midnight"] #history-view input,
+        body[data-skin="midnight"] #history-view select,
+        body[data-skin="midnight"] #profile-view input {
+            background-color: #0f172a !important;
+            border-color: #475569 !important;
+            color: #f8fafc !important;
+        }
+        body[data-skin="midnight"] #editor-pane .text-slate-800,
+        body[data-skin="midnight"] #editor-pane .text-slate-700,
+        body[data-skin="midnight"] #editor-pane .text-slate-600,
+        body[data-skin="midnight"] #history-view .text-slate-800,
+        body[data-skin="midnight"] #history-view .text-slate-600,
+        body[data-skin="midnight"] #profile-view .text-slate-800,
+        body[data-skin="midnight"] #profile-view .text-slate-600 {
+            color: #e2e8f0 !important;
+        }
+        body[data-skin="midnight"] #mobile-bottom-nav,
+        body[data-skin="midnight"] #editor-static-actions,
+        body[data-skin="midnight"] #preview-toolbar {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+
+        /* Authentic Exam Paper Typography */
+        .exam-paper {
+            font-family: var(--paper-font);
+            color: var(--paper-ink);
+            background-color: var(--paper-bg);
+            line-height: 1.5;
+        }
+
+        .exam-paper.sans-mode {
+            font-family: 'Inter', 'Noto Sans Malayalam', sans-serif;
+        }
+
+        /* Exact A4 Paper Sheet Dimensions (210mm x 297mm) */
+        .a4-sheet {
+            width: 210mm;
+            height: 297mm;
+            min-height: 297mm;
+            max-height: 297mm;
+            padding: 15mm 17mm 13mm 17mm;
+            background-color: var(--paper-bg);
+            box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.16), 0 4px 12px -2px rgba(0, 0, 0, 0.08);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Offscreen Measurement Stage for Exact A4 Pagination */
+        #pagination-measure-stage {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+            width: 210mm;
+            padding: 15mm 17mm 13mm 17mm;
+            box-sizing: border-box;
+            visibility: hidden;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .question-block {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .section-header-block {
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        /* Splash screen animation */
+        @keyframes splashProgress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        .animate-splash-bar {
+            animation: splashProgress 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Custom subtle scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(148, 163, 184, 0.12);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 3px;
+        }
+
+        /* STRICT MULTI-PAGE A4 PRINT MEDIA RULES */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+
+            html, body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+
+            .no-print,
+            #splash-screen,
+            #login-screen,
+            #google-sso-modal,
+            #skin-modal,
+            header,
+            nav,
+            #editor-pane,
+            #history-view,
+            #profile-view,
+            #preview-toolbar,
+            #mobile-bottom-nav,
+            #toast-container,
+            #confirm-modal,
+            #pagination-measure-stage,
+            .page-divider-badge {
+                display: none !important;
+            }
+
+            #app-shell,
+            #main-workspace,
+            #preview-pane,
+            #preview-scroll-wrapper,
+            #paper-scale-wrapper,
+            #pages-stack {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: transparent !important;
+                transform: none !important;
+                gap: 0 !important;
+            }
+
+            .a4-sheet {
+                width: 210mm !important;
+                height: 297mm !important;
+                min-height: 297mm !important;
+                max-height: 297mm !important;
+                padding: 15mm 17mm 13mm 17mm !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                box-shadow: none !important;
+                transform: none !important;
+                border: none !important;
+                display: flex !important;
+                flex-direction: column !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                overflow: hidden !important;
+            }
+
+            .a4-sheet:last-child {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+        }
+    </style>
+</head>
+<body data-skin="indigo" class="text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- =====================================================================
+         1. MOBILE-FIRST SPLASH SCREEN
+         ===================================================================== -->
+    <div id="splash-screen" onclick="dismissSplash()" class="fixed inset-0 z-[100] bg-gradient-to-br from-indigo-900 via-indigo-700 to-violet-800 text-white flex flex-col items-center justify-between p-8 cursor-pointer select-none transition-opacity duration-500">
+        <div class="w-full flex justify-end">
+            <span class="text-[11px] uppercase tracking-widest text-indigo-200/80 bg-white/10 px-3 py-1 rounded-full">Tap to enter</span>
+        </div>
+
+        <div class="flex flex-col items-center text-center max-w-xs space-y-5">
+            <div class="relative">
+                <div class="w-24 h-24 rounded-3xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-2xl">
+                    <i data-lucide="file-check-2" class="w-12 h-12 text-amber-300"></i>
+                </div>
+                <span class="absolute -bottom-2 -right-2 bg-emerald-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow">PRO</span>
+            </div>
+
+            <div class="space-y-1.5">
+                <h1 class="text-3xl font-extrabold tracking-tight">ExamCraft</h1>
+                <p class="text-sm text-indigo-100 font-medium">Smart Question Paper Studio for Teachers</p>
+                <p class="text-xs text-indigo-200/80 pt-1">Create • Preview • Multi-Page A4 Print</p>
+            </div>
+
+            <div class="w-48 h-1.5 bg-white/20 rounded-full overflow-hidden mt-4">
+                <div class="h-full bg-amber-300 rounded-full animate-splash-bar"></div>
+            </div>
+        </div>
+
+        <div class="text-center space-y-1">
+            <p class="text-xs text-indigo-200">Supports English & മലയാളം</p>
+            <p class="text-[11px] text-indigo-300/70">Created by ExamCraft</p>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         2. TEACHER LOGIN / SIGN UP / GOOGLE SSO / SKIP SCREEN
+         ===================================================================== -->
+    <div id="login-screen" class="hidden fixed inset-0 z-[90] bg-slate-100 overflow-y-auto flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden my-auto">
+            <!-- Top Banner with Skip Button -->
+            <div class="bg-gradient-to-r from-indigo-700 to-violet-700 px-6 py-6 text-white relative">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center backdrop-blur-xs shrink-0">
+                            <i data-lucide="graduation-cap" class="w-6 h-6 text-amber-300"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold tracking-tight">ExamCraft Teacher Portal</h2>
+                            <p class="text-xs text-indigo-200">Sign in to manage papers & school profile</p>
+                        </div>
+                    </div>
+
+                    <!-- Prominent Top-Right Skip Button -->
+                    <button type="button" onclick="skipLogin()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:bg-white/30 text-white text-xs font-semibold flex items-center gap-1 transition shrink-0">
+                        <span>Skip</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <!-- Google Login SSO Button -->
+                <button type="button" onclick="openGoogleSsoModal()" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300 shadow-2xs text-slate-700 font-semibold text-sm flex items-center justify-center gap-3 transition">
+                    <!-- Official Google 'G' Multi-Color SVG -->
+                    <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                    </svg>
+                    <span>Continue with Google</span>
+                </button>
+
+                <!-- Divider -->
+                <div class="relative flex items-center py-0.5">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="shrink mx-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">or with email</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <!-- Mode Switch Pills -->
+                <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                    <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="py-2 rounded-lg bg-white text-indigo-700 shadow-xs transition">Teacher Sign In</button>
+                    <button type="button" id="auth-tab-register" onclick="setAuthMode('register')" class="py-2 rounded-lg text-slate-600 transition">Create Account</button>
+                </div>
+
+                <!-- Auth Form -->
+                <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+                    <div id="auth-name-group" class="hidden">
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Teacher Full Name</label>
+                        <input type="text" id="auth-name" placeholder="e.g., Anitha Krishnan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                    </div>
+
+                    <div id="auth-school-group" class="hidden">
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">School Name</label>
+                        <input type="text" id="auth-school" placeholder="e.g., St. Joseph's HSS, Kozhikode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email or Teacher ID</label>
+                        <input type="text" id="auth-email" required placeholder="teacher@school.edu.in" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password</label>
+                        <input type="password" id="auth-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                    </div>
+
+                    <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md transition">
+                        Sign In to Workspace
+                    </button>
+                </form>
+
+                <!-- Quick Demo & Skip Actions -->
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" onclick="loginWithDemoAccount()" class="py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>Demo Teacher</span>
+                    </button>
+                    <button type="button" onclick="skipLogin()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+                        <span>Skip for now</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         GOOGLE SSO ACCOUNT PICKER MODAL
+         ===================================================================== -->
+    <div id="google-sso-modal" class="hidden fixed inset-0 z-[95] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-slate-200">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                    </svg>
+                    <span class="font-bold text-slate-800 text-sm">Sign in with Google</span>
+                </div>
+                <button type="button" onclick="closeGoogleSsoModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-3">
+                <p class="text-xs text-slate-500">Choose a Google Workspace for Education account to continue to <strong class="text-slate-700">ExamCraft</strong>:</p>
+
+                <!-- Preset Google Teacher Accounts -->
+                <div class="space-y-2">
+                    <button type="button" onclick="completeGoogleSso('Anitha Krishnan', 'anitha.krishnan@gmail.com', 'ST. JOSEPH\'S HIGHER SECONDARY SCHOOL', 'Basic Science')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 flex items-center gap-3 text-left transition">
+                        <div class="w-10 h-10 rounded-full bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0">AK</div>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-semibold text-slate-800 text-sm truncate">Anitha Krishnan</p>
+                            <p class="text-xs text-slate-500 truncate">anitha.krishnan@gmail.com</p>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                    </button>
+
+                    <button type="button" onclick="completeGoogleSso('Rahul Menon', 'rahul.menon.edu@gmail.com', 'GOVT. MODEL HSS, KOZHIKODE', 'Mathematics')" class="w-full p-3 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 flex items-center gap-3 text-left transition">
+                        <div class="w-10 h-10 rounded-full bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shrink-0">RM</div>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-semibold text-slate-800 text-sm truncate">Rahul Menon</p>
+                            <p class="text-xs text-slate-500 truncate">rahul.menon.edu@gmail.com</p>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                    </button>
+                </div>
+
+                <!-- Custom Google Email Sign-in -->
+                <div class="pt-2 border-t border-slate-100">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Use another Google account</p>
+                    <form onsubmit="handleCustomGoogleSso(event)" class="space-y-2">
+                        <input type="text" id="google-custom-name" required placeholder="Your Name (e.g., Priya Nair)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-indigo-500">
+                        <div class="flex gap-2">
+                            <input type="email" id="google-custom-email" required placeholder="yourname@gmail.com" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-indigo-500">
+                            <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shrink-0">Continue</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         SKIN / THEME PICKER MODAL
+         ===================================================================== -->
+    <div id="skin-modal" class="hidden fixed inset-0 z-[85] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl skin-badge-soft border flex items-center justify-center">
+                        <i data-lucide="palette" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm">Choose App & Paper Skin</h3>
+                        <p class="text-[11px] text-slate-500">Customize workspace colors & paper tone</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSkinModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="skin-options-list" class="p-4 space-y-2.5 max-h-[70vh] overflow-y-auto">
+                <!-- Populated dynamically by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         3. MAIN APPLICATION SHELL
+         ===================================================================== -->
+    <div id="app-shell" class="flex-1 flex flex-col overflow-hidden">
+
+        <!-- Top App Header -->
+        <header class="skin-header text-white shadow-md z-30 shrink-0 no-print transition-colors duration-300">
+            <div class="max-w-screen-2xl mx-auto px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2">
+                <!-- Brand + Desktop View Switcher -->
+                <div class="flex items-center gap-3 sm:gap-5">
+                    <div onclick="switchAppView('builder')" class="flex items-center gap-2 cursor-pointer">
+                        <div class="bg-white/15 p-2 rounded-xl backdrop-blur-sm">
+                            <i data-lucide="file-text" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">ExamCraft</h1>
+                            <p id="header-paper-status" class="text-[10px] sm:text-[11px] text-white/75 truncate max-w-[130px] sm:max-w-[200px]">Draft Question Paper</p>
+                        </div>
+                    </div>
+
+                    <!-- Desktop Primary Navigation Tabs -->
+                    <nav class="hidden lg:flex items-center bg-black/20 p-1 rounded-xl border border-white/10 text-xs font-semibold">
+                        <button type="button" id="desk-nav-builder" onclick="switchAppView('builder')" class="px-3.5 py-1.5 rounded-lg bg-white text-slate-900 shadow-xs flex items-center gap-1.5 transition">
+                            <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                            <span>Paper Builder</span>
+                        </button>
+                        <button type="button" id="desk-nav-history" onclick="switchAppView('history')" class="px-3.5 py-1.5 rounded-lg text-white/85 hover:text-white flex items-center gap-1.5 transition">
+                            <i data-lucide="folder-clock" class="w-3.5 h-3.5"></i>
+                            <span>History</span>
+                            <span id="desk-history-count" class="bg-white/20 text-white px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+                        </button>
+                        <button type="button" id="desk-nav-profile" onclick="switchAppView('profile')" class="px-3.5 py-1.5 rounded-lg text-white/85 hover:text-white flex items-center gap-1.5 transition">
+                            <i data-lucide="user-circle" class="w-3.5 h-3.5"></i>
+                            <span>Profile</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Right Quick Actions -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <!-- Skin Button (Visible on Mobile & Desktop) -->
+                    <button type="button" onclick="openSkinModal()" title="Change App & Paper Skin" class="px-2.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 active:bg-white/30 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i data-lucide="palette" class="w-4 h-4 text-amber-300"></i>
+                        <span class="hidden sm:inline">Skin</span>
+                    </button>
+
+                    <!-- Total Marks Badge -->
+                    <div class="bg-black/25 border border-white/15 px-2.5 py-1.5 rounded-lg flex items-center gap-1 text-xs">
+                        <span id="header-total-marks" class="font-bold text-amber-300">0</span>
+                        <span class="text-white/80 text-[11px]">Marks</span>
+                    </div>
+
+                    <!-- Save to History Button -->
+                    <button type="button" onclick="saveCurrentPaperToHistory(true)" title="Save to History" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 active:bg-white/30 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i data-lucide="bookmark-check" class="w-4 h-4"></i>
+                        <span class="hidden md:inline">Save</span>
+                    </button>
+
+                    <!-- New Blank Paper Button -->
+                    <button type="button" onclick="createNewBlankPaper()" title="Start New Question Paper" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i data-lucide="file-plus" class="w-4 h-4"></i>
+                        <span class="hidden md:inline">New</span>
+                    </button>
+
+                    <!-- Print / Save PDF Button -->
+                    <button type="button" onclick="printPaper()" class="px-2.5 py-2 sm:px-3.5 sm:py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 active:bg-emerald-500 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span class="hidden xs:inline sm:inline">Print</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- =================================================================
+             VIEW A: BUILDER WORKSPACE (Editor + Multi-Page A4 Preview)
+             ================================================================= -->
+        <main id="main-workspace" class="flex-1 flex overflow-hidden relative">
+
+            <!-- LEFT PANE: EDITOR -->
+            <section id="editor-pane" class="w-full lg:w-[46%] xl:w-[44%] skin-pane-bg border-r border-slate-200 flex flex-col h-full overflow-hidden">
+                
+                <!-- Editor Scrollable Area -->
+                <div id="editor-scroll-area" class="flex-1 overflow-y-auto p-3 sm:p-5 pb-6 space-y-4">
+
+                    <!-- 1. School & Exam Header Details Card -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                        <button type="button" onclick="toggleAccordion('school-details-body', 'school-chevron')" class="w-full px-4 py-3.5 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between text-left">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg skin-badge-soft border flex items-center justify-center font-bold text-sm">
+                                    <i data-lucide="school" class="w-4 h-4"></i>
+                                </span>
+                                <div>
+                                    <h2 class="font-semibold text-slate-800 text-sm sm:text-base">School & Exam Details</h2>
+                                    <p class="text-xs text-slate-500">Header title, class, subject, time & instructions</p>
+                                </div>
+                            </div>
+                            <i id="school-chevron" data-lucide="chevron-up" class="w-5 h-5 text-slate-400 transition-transform"></i>
+                        </button>
+
+                        <div id="school-details-body" class="p-4 space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">School / Institution Name *</label>
+                                <input type="text" id="inp-school" oninput="updateMeta('schoolName', this.value)" placeholder="e.g., Govt. Higher Secondary School, Calicut" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-medium transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Place / Sub-header (Optional)</label>
+                                <input type="text" id="inp-subschool" oninput="updateMeta('subHeader', this.value)" placeholder="e.g., Affiliated to CBSE / Dept. of General Education" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Examination Name</label>
+                                <input type="text" id="inp-exam" oninput="updateMeta('examTitle', this.value)" placeholder="e.g., FIRST TERMINAL EXAMINATION 2026" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Class / Standard</label>
+                                    <input type="text" id="inp-class" oninput="updateMeta('className', this.value)" placeholder="e.g., Class X / Std VIII" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Subject</label>
+                                    <input type="text" id="inp-subject" oninput="updateMeta('subject', this.value)" placeholder="e.g., Basic Science / മലയാളം" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Date</label>
+                                    <input type="text" id="inp-date" oninput="updateMeta('date', this.value)" placeholder="15/12/2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Time</label>
+                                    <input type="text" id="inp-time" oninput="updateMeta('duration', this.value)" placeholder="1½ Hrs" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Max Marks</label>
+                                    <input type="text" id="inp-maxmarks" oninput="updateMeta('manualMaxMarks', this.value)" placeholder="Auto" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">General Instructions (Optional)</label>
+                                <textarea id="inp-instructions" rows="2" oninput="updateMeta('instructions', this.value)" placeholder="e.g., Answer all questions. Cool-off time of 15 minutes is allotted." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition"></textarea>
+                            </div>
+
+                            <div class="pt-1 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
+                                <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
+                                    <input type="checkbox" id="chk-student-info" onchange="updateMeta('showStudentFields', this.checked)" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                                    <span>Show Name & Roll No. line</span>
+                                </label>
+
+                                <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg text-xs">
+                                    <button type="button" id="btn-font-serif" onclick="setPaperFont('serif')" class="px-2.5 py-1 rounded-md font-medium bg-white shadow-sm text-indigo-700">Classic Serif</button>
+                                    <button type="button" id="btn-font-sans" onclick="setPaperFont('sans')" class="px-2.5 py-1 rounded-md font-medium text-slate-600">Modern Sans</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Questions & Sections Builder -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between px-1">
+                            <h2 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                                <i data-lucide="list-ordered" class="w-5 h-5 text-indigo-600"></i>
+                                <span>Questions & Sections</span>
+                                <span id="question-count-badge" class="text-xs font-semibold skin-badge-soft border px-2 py-0.5 rounded-full">0</span>
+                            </h2>
+
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="openConfirmModal('sample')" class="text-xs font-semibold text-indigo-600 hover:underline px-2 py-1">Load Sample</button>
+                                <button type="button" onclick="openConfirmModal('clear')" class="text-xs font-semibold text-rose-600 hover:underline px-2 py-1">Clear</button>
+                            </div>
+                        </div>
+
+                        <div id="items-container" class="space-y-3.5"></div>
+                    </div>
+                </div>
+
+                <!-- STATIC / PINNED ACTION BAR (Add Question & Add Section) -->
+                <div id="editor-static-actions" class="shrink-0 bg-white border-t border-slate-200 px-3 sm:px-5 py-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.04)] z-20 no-print">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="addQuestion()" class="py-3 px-3 rounded-2xl skin-btn-primary active:scale-[0.99] font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition">
+                            <i data-lucide="plus-circle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                            <span>Add Question</span>
+                        </button>
+                        <button type="button" onclick="addSection()" class="py-3 px-3 rounded-2xl bg-slate-50 hover:bg-slate-100 active:scale-[0.99] text-slate-700 border-2 border-dashed border-slate-300 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                            <i data-lucide="folder-plus" class="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600"></i>
+                            <span>Add Section</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANE: MULTI-PAGE LIVE A4 PREVIEW -->
+            <section id="preview-pane" class="hidden lg:flex flex-1 flex-col skin-preview-bg h-full overflow-hidden">
+                <!-- Preview Top Control Bar -->
+                <div id="preview-toolbar" class="bg-white/95 backdrop-blur-md border-b border-slate-300 px-4 py-2 flex items-center justify-between gap-2 shrink-0 no-print">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-700">Live A4 Preview</span>
+                        <span id="page-count-pill" class="text-[11px] font-bold skin-badge-soft border px-2 py-0.5 rounded-full">1 Page</span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="adjustZoom(-0.1)" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="Zoom Out">
+                            <i data-lucide="zoom-out" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="fitPaperToScreen()" id="zoom-level-label" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 min-w-[54px] text-center" title="Fit to Screen">
+                            Fit
+                        </button>
+                        <button type="button" onclick="adjustZoom(0.1)" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700" title="Zoom In">
+                            <i data-lucide="zoom-in" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scrollable Multi-Page Canvas -->
+                <div id="preview-scroll-wrapper" class="flex-1 overflow-auto p-3 sm:p-6 pb-10 flex justify-center items-start">
+                    <div id="paper-scale-wrapper" class="origin-top transition-transform duration-150">
+                        <!-- Stacked A4 Pages Container -->
+                        <div id="pages-stack" class="flex flex-col items-center gap-6">
+                            <!-- Dynamically generated .a4-sheet pages -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- =================================================================
+             VIEW B: QUESTION PAPER HISTORY
+             ================================================================= -->
+        <section id="history-view" class="hidden flex-1 overflow-y-auto skin-pane-bg p-4 sm:p-6 lg:p-8">
+            <div class="max-w-5xl mx-auto space-y-5 pb-10">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="folder-clock" class="w-5 h-5 text-indigo-600"></i>
+                            <span>Created Question Papers</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">All your saved & sample question papers ready to edit, duplicate, or print</p>
+                    </div>
+                    <button type="button" onclick="createNewBlankPaper()" class="px-4 py-2.5 rounded-xl skin-btn-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm shrink-0">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Create New Paper</span>
+                    </button>
+                </div>
+
+                <!-- Search & Filter Bar -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2 relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="history-search" oninput="renderHistoryView()" placeholder="Search by subject, exam name, or school..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-300 focus:border-indigo-500 outline-none text-sm">
+                    </div>
+                    <div>
+                        <select id="history-filter-class" onchange="renderHistoryView()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 focus:border-indigo-500 outline-none text-sm font-medium text-slate-700">
+                            <option value="ALL">All Classes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- History Cards Grid -->
+                <div id="history-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             VIEW C: TEACHER PROFILE & DEFAULT SCHOOL SETTINGS
+             ================================================================= -->
+        <section id="profile-view" class="hidden flex-1 overflow-y-auto skin-pane-bg p-4 sm:p-6 lg:p-8">
+            <div class="max-w-2xl mx-auto space-y-5 pb-10">
+                <!-- Profile Header Card -->
+                <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+                    <div class="skin-header h-24 relative"></div>
+                    <div class="px-5 sm:px-6 pb-6">
+                        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-10 mb-4">
+                            <div class="flex items-end gap-3.5">
+                                <div id="profile-avatar" class="w-20 h-20 rounded-2xl bg-indigo-100 border-4 border-white text-indigo-700 font-extrabold text-2xl flex items-center justify-center shadow-md">
+                                    AK
+                                </div>
+                                <div class="pb-1">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h2 id="profile-display-name" class="text-lg sm:text-xl font-bold text-slate-900">Teacher Name</h2>
+                                        <span id="profile-auth-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Google Account</span>
+                                    </div>
+                                    <p id="profile-display-email" class="text-xs text-slate-500">teacher@school.edu.in</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 self-start sm:self-end">
+                                <button type="button" onclick="openSkinModal()" class="px-3.5 py-2 rounded-xl skin-badge-soft border text-xs font-semibold flex items-center gap-1.5 transition">
+                                    <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+                                    <span>Change Skin</span>
+                                </button>
+                                <button type="button" onclick="logoutUser()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold flex items-center gap-1.5 transition">
+                                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                                    <span>Sign Out</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Teacher Stats -->
+                        <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-slate-100 text-center">
+                            <div class="bg-slate-50 p-3 rounded-2xl">
+                                <div id="stat-papers-count" class="text-lg sm:text-xl font-extrabold text-indigo-600">0</div>
+                                <div class="text-[11px] font-medium text-slate-500">Papers Created</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-2xl">
+                                <div id="stat-questions-count" class="text-lg sm:text-xl font-extrabold text-emerald-600">0</div>
+                                <div class="text-[11px] font-medium text-slate-500">Total Questions</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-2xl">
+                                <div id="stat-total-marks" class="text-lg sm:text-xl font-extrabold text-amber-600">0</div>
+                                <div class="text-[11px] font-medium text-slate-500">Total Marks Set</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Editable Teacher & Default School Details -->
+                <form onsubmit="saveTeacherProfile(event)" class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
+                        <i data-lucide="settings-2" class="w-5 h-5 text-indigo-600"></i>
+                        <h3 class="font-bold text-slate-800 text-base">Teacher & Default School Settings</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Full Name</label>
+                            <input type="text" id="prof-inp-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Primary Subject</label>
+                            <input type="text" id="prof-inp-subject" placeholder="e.g., Basic Science / Maths" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Default School / Institution Name</label>
+                        <input type="text" id="prof-inp-school" placeholder="Auto-fills when creating a new paper" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Default School Sub-header / Place</label>
+                        <input type="text" id="prof-inp-subschool" placeholder="e.g., Affiliated to Kerala State Board • Kozhikode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm">
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                        <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+                            <input type="checkbox" id="prof-chk-autofill" class="w-4 h-4 rounded text-indigo-600">
+                            <span>Auto-fill school header on new papers</span>
+                        </label>
+
+                        <button type="submit" class="px-5 py-2.5 rounded-xl skin-btn-primary font-semibold text-sm shadow-sm transition">
+                            Save Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             MOBILE BOTTOM NAVIGATION BAR (4 Tabs: Edit, Preview, History, Profile)
+             ================================================================= -->
+        <nav id="mobile-bottom-nav" class="lg:hidden shrink-0 bg-white border-t border-slate-200 shadow-[0_-4px_15px_rgba(0,0,0,0.06)] z-40 no-print">
+            <div class="grid grid-cols-4 h-16">
+                <button type="button" id="mob-nav-edit" onclick="handleMobileNav('edit')" class="flex flex-col items-center justify-center gap-1 text-indigo-600 font-semibold border-t-2 border-indigo-600 bg-indigo-50/40 transition">
+                    <i data-lucide="edit-3" class="w-5 h-5"></i>
+                    <span class="text-[11px]">Edit</span>
+                </button>
+                <button type="button" id="mob-nav-preview" onclick="handleMobileNav('preview')" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-medium border-t-2 border-transparent hover:text-slate-800 transition">
+                    <i data-lucide="eye" class="w-5 h-5"></i>
+                    <span class="text-[11px]">Preview</span>
+                </button>
+                <button type="button" id="mob-nav-history" onclick="handleMobileNav('history')" class="relative flex flex-col items-center justify-center gap-1 text-slate-500 font-medium border-t-2 border-transparent hover:text-slate-800 transition">
+                    <i data-lucide="folder-clock" class="w-5 h-5"></i>
+                    <span class="text-[11px]">History</span>
+                </button>
+                <button type="button" id="mob-nav-profile" onclick="handleMobileNav('profile')" class="flex flex-col items-center justify-center gap-1 text-slate-500 font-medium border-t-2 border-transparent hover:text-slate-800 transition">
+                    <i data-lucide="user-circle" class="w-5 h-5"></i>
+                    <span class="text-[11px]">Profile</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Offscreen Measurement Stage for Multi-Page A4 Pagination -->
+    <div id="pagination-measure-stage" class="exam-paper" aria-hidden="true"></div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="p-2.5 rounded-xl bg-amber-100 text-amber-600 shrink-0">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 id="modal-title" class="font-bold text-slate-900 text-base">Confirm Action</h3>
+                    <p id="modal-desc" class="text-sm text-slate-600 mt-1">Are you sure you want to proceed?</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition">Cancel</button>
+                <button type="button" id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-16 right-4 z-[96] flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <script>
+        // =========================================================================
+        // STORAGE KEYS, SKINS & INITIAL SAMPLE DATA
+        // =========================================================================
+        const STORAGE_KEY_ACTIVE = 'examcraft_active_paper_v2';
+        const STORAGE_KEY_HISTORY = 'examcraft_papers_history_v2';
+        const STORAGE_KEY_USER = 'examcraft_teacher_profile_v2';
+        const STORAGE_KEY_SKIN = 'examcraft_ui_skin_v1';
+
+        const SKINS = [
+            {
+                id: 'indigo',
+                name: 'Classic Indigo',
+                desc: 'Clean academic indigo UI with crisp white A4 exam sheet',
+                swatchHeader: '#4338ca',
+                swatchPaper: '#ffffff'
+            },
+            {
+                id: 'emerald',
+                name: 'Emerald Mint',
+                desc: 'Refreshing green teacher workspace with crisp white A4 sheet',
+                swatchHeader: '#047857',
+                swatchPaper: '#ffffff'
+            },
+            {
+                id: 'crimson',
+                name: 'Royal Crimson',
+                desc: 'Classic burgundy school theme with clean white exam sheet',
+                swatchHeader: '#9f1239',
+                swatchPaper: '#ffffff'
+            },
+            {
+                id: 'parchment',
+                name: 'Warm Parchment',
+                desc: 'Eye-comfort cream paper tint for reading (prints pure white)',
+                swatchHeader: '#92400e',
+                swatchPaper: '#faf6ee'
+            },
+            {
+                id: 'midnight',
+                name: 'Midnight Slate (Dark)',
+                desc: 'Sleek dark mode editor with high-contrast white A4 preview',
+                swatchHeader: '#1e293b',
+                swatchPaper: '#ffffff'
+            }
+        ];
+
+        const SAMPLE_STATE = {
+            id: "paper-sample-1",
+            updatedAt: Date.now() - 3600000,
+            meta: {
+                schoolName: "ST. JOSEPH'S HIGHER SECONDARY SCHOOL",
+                subHeader: "Affiliated to Kerala State Board • Kozhikode",
+                examTitle: "FIRST TERMINAL EXAMINATION - 2026",
+                className: "Class IX",
+                subject: "Basic Science / അടിസ്ഥാന ശാസ്ത്രം",
+                date: "15/12/2026",
+                duration: "1½ Hours",
+                manualMaxMarks: "",
+                instructions: "1. First 15 minutes is cool-off time. Read the questions carefully before answering.\n2. Answer all questions. Marks are indicated against each question.",
+                showStudentFields: true,
+                fontStyle: "serif"
+            },
+            items: [
+                {
+                    id: "sec-1",
+                    type: "section",
+                    title: "SECTION A - Objective Type Questions",
+                    subtitle: "Choose the correct answer from the brackets. Each carries 1 mark."
+                },
+                {
+                    id: "q-1",
+                    type: "question",
+                    customNo: "",
+                    text: "Which organelle is known as the 'Powerhouse of the Cell'?\n(കോശത്തിന്റെ പവർഹൗസ് എന്നറിയപ്പെടുന്ന കോശാംഗം ഏതാണ്?)",
+                    marks: 1,
+                    image: null,
+                    imageWidth: "medium",
+                    options: ["Ribosome", "Mitochondria", "Golgi Apparatus", "Lysosome"]
+                },
+                {
+                    id: "q-2",
+                    type: "question",
+                    customNo: "",
+                    text: "The SI unit of Force is _________.",
+                    marks: 1,
+                    image: null,
+                    imageWidth: "medium",
+                    options: ["Joule", "Pascal", "Newton", "Watt"]
+                },
+                {
+                    id: "sec-2",
+                    type: "section",
+                    title: "SECTION B - Short Answer Questions",
+                    subtitle: "Answer any 3 questions in two or three sentences. Each carries 2 marks."
+                },
+                {
+                    id: "q-3",
+                    type: "question",
+                    customNo: "",
+                    text: "Observe the ray diagram of a concave mirror below and state the position and nature of the image formed when the object is placed beyond C.",
+                    marks: 2,
+                    image: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="420" height="150" viewBox="0 0 420 150"><rect width="420" height="150" fill="#ffffff"/><line x1="20" y1="85" x2="380" y2="85" stroke="#1e293b" stroke-width="1.5"/><path d="M 330 20 Q 355 85 330 140" fill="none" stroke="#0f172a" stroke-width="3"/><line x1="335" y1="30" x2="342" y2="25" stroke="#64748b"/><line x1="341" y1="55" x2="348" y2="50" stroke="#64748b"/><line x1="343" y1="85" x2="350" y2="80" stroke="#64748b"/><line x1="341" y1="115" x2="348" y2="110" stroke="#64748b"/><line x1="335" y1="135" x2="342" y2="130" stroke="#64748b"/><circle cx="210" cy="85" r="3" fill="#dc2626"/><text x="205" y="103" font-family="serif" font-size="13" font-weight="bold">C</text><circle cx="275" cy="85" r="3" fill="#dc2626"/><text x="270" y="103" font-family="serif" font-size="13" font-weight="bold">F</text><text x="348" y="89" font-family="serif" font-size="13" font-weight="bold">P</text><line x1="140" y1="85" x2="140" y2="42" stroke="#2563eb" stroke-width="2.5"/><polygon points="140,38 136,46 144,46" fill="#2563eb"/><text x="122" y="34" font-family="serif" font-size="12">Object</text></svg>`),
+                    imageWidth: "large",
+                    options: []
+                },
+                {
+                    id: "q-4",
+                    type: "question",
+                    customNo: "",
+                    text: "Write two differences between speed and velocity.\n(വേഗതയും പ്രവേഗവും തമ്മിലുള്ള രണ്ട് വ്യത്യാസങ്ങൾ എഴുതുക.)",
+                    marks: 2,
+                    image: null,
+                    imageWidth: "medium",
+                    options: []
+                },
+                {
+                    id: "sec-3",
+                    type: "section",
+                    title: "SECTION C - Essay Question",
+                    subtitle: ""
+                },
+                {
+                    id: "q-5",
+                    type: "question",
+                    customNo: "",
+                    text: "Explain Newton's Second Law of Motion and derive the equation F = ma. Calculate the force required to accelerate a car of mass 1000 kg at 2 m/s².",
+                    marks: 4,
+                    image: null,
+                    imageWidth: "medium",
+                    options: []
+                }
+            ]
+        };
+
+        const DEFAULT_HISTORY_SEED = [
+            JSON.parse(JSON.stringify(SAMPLE_STATE)),
+            {
+                id: "paper-sample-2",
+                updatedAt: Date.now() - 86400000 * 2,
+                meta: {
+                    schoolName: "ST. JOSEPH'S HIGHER SECONDARY SCHOOL",
+                    subHeader: "Affiliated to Kerala State Board • Kozhikode",
+                    examTitle: "MID-TERM ASSESSMENT - 2026",
+                    className: "Class X",
+                    subject: "Mathematics",
+                    date: "10/11/2026",
+                    duration: "2 Hours",
+                    manualMaxMarks: "",
+                    instructions: "Answer all questions. Show rough work clearly on the right margin.",
+                    showStudentFields: true,
+                    fontStyle: "serif"
+                },
+                items: [
+                    { id: "m-sec-1", type: "section", title: "PART A (2 Marks Each)", subtitle: "Answer any 3 questions." },
+                    { id: "m-q-1", type: "question", customNo: "", text: "Find the 15th term of the arithmetic sequence 7, 13, 19, ...", marks: 2, image: null, imageWidth: "medium", options: [] },
+                    { id: "m-q-2", type: "question", customNo: "", text: "If the radius of a circle is 7 cm, find its area and perimeter. (Take π = 22/7)", marks: 2, image: null, imageWidth: "medium", options: [] },
+                    { id: "m-q-3", type: "question", customNo: "", text: "Solve for x: 2x² - 5x + 3 = 0", marks: 3, image: null, imageWidth: "medium", options: [] }
+                ]
+            },
+            {
+                id: "paper-sample-3",
+                updatedAt: Date.now() - 86400000 * 5,
+                meta: {
+                    schoolName: "GOVT. MODEL HIGHER SECONDARY SCHOOL",
+                    subHeader: "Thiruvananthapuram",
+                    examTitle: "ഓണപ്പരീക്ഷ 2026 (ONAM EXAMINATION)",
+                    className: "Class VIII",
+                    subject: "മലയാളം (Malayalam)",
+                    date: "24/08/2026",
+                    duration: "1½ Hours",
+                    manualMaxMarks: "",
+                    instructions: "എല്ലാ ചോദ്യങ്ങൾക്കും വ്യക്തമായി ഉത്തരമെഴുതുക.",
+                    showStudentFields: true,
+                    fontStyle: "serif"
+                },
+                items: [
+                    { id: "mal-sec-1", type: "section", title: "വിഭാഗം - എ (ഒരു മാർക്ക് വീതം)", subtitle: "ശരിയായ ഉത്തരം തിരഞ്ഞെടുത്തെഴുതുക." },
+                    { id: "mal-q-1", type: "question", customNo: "", text: "'കേരളപാണിനി' എന്നറിയപ്പെടുന്ന ഭാഷാപണ്ഡിതൻ ആരാണ്?", marks: 1, image: null, imageWidth: "medium", options: ["എ.ആർ. രാജരാജവർമ്മ", "ഉള്ളൂർ എസ്. പരമേശ്വരയ്യർ", "കുമാരനാശാൻ", "വള്ളത്തോൾ"] },
+                    { id: "mal-q-2", type: "question", customNo: "", text: "പരിസ്ഥിതി സംരക്ഷണത്തിന്റെ പ്രാധാന്യത്തെക്കുറിച്ച് ഒരു ലഘു ഉപന്യാസം തയ്യാറാക്കുക.", marks: 5, image: null, imageWidth: "medium", options: [] }
+                ]
+            }
+        ];
+
+        let appState = null;
+        let papersHistory = [];
+        let userProfile = null;
+        let currentSkin = 'indigo';
+        let currentView = 'builder';
+        let currentMobileTab = 'edit';
+        let currentZoom = 1;
+        let isAutoFit = true;
+        let pendingModalAction = null;
+        let authMode = 'login';
+
+        // =========================================================================
+        // SPLASH SCREEN, LOGIN, GOOGLE SSO & PROFILE INITIALIZATION
+        // =========================================================================
+        function initApp() {
+            // Load saved Skin
+            const savedSkin = localStorage.getItem(STORAGE_KEY_SKIN) || 'indigo';
+            applySkin(savedSkin, false);
+
+            // Load History
+            try {
+                const rawHistory = localStorage.getItem(STORAGE_KEY_HISTORY);
+                papersHistory = rawHistory ? JSON.parse(rawHistory) : JSON.parse(JSON.stringify(DEFAULT_HISTORY_SEED));
+                if (!rawHistory) saveHistoryToStorage();
+            } catch (e) {
+                papersHistory = JSON.parse(JSON.stringify(DEFAULT_HISTORY_SEED));
+            }
+
+            // Load Active Paper
+            try {
+                const savedActive = localStorage.getItem(STORAGE_KEY_ACTIVE);
+                appState = savedActive ? JSON.parse(savedActive) : JSON.parse(JSON.stringify(SAMPLE_STATE));
+            } catch (e) {
+                appState = JSON.parse(JSON.stringify(SAMPLE_STATE));
+            }
+
+            // Load User Profile
+            try {
+                const savedUser = localStorage.getItem(STORAGE_KEY_USER);
+                if (savedUser) userProfile = JSON.parse(savedUser);
+            } catch (e) {
+                userProfile = null;
+            }
+
+            syncMetaInputs();
+            renderEditorItems();
+            renderPreviewPaper();
+            updateHistoryBadges();
+            if (userProfile) syncProfileUI();
+            lucide.createIcons();
+
+            // Splash screen auto-dismiss
+            setTimeout(() => {
+                dismissSplash();
+            }, 1700);
+
+            window.addEventListener('resize', () => {
+                if (isAutoFit && currentView === 'builder') fitPaperToScreen();
+            });
+        }
+
+        function dismissSplash() {
+            const splash = document.getElementById('splash-screen');
+            if (!splash || splash.dataset.dismissed === 'true') return;
+            splash.dataset.dismissed = 'true';
+            splash.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                splash.classList.add('hidden');
+            }, 500);
+
+            if (!userProfile) {
+                document.getElementById('login-screen').classList.remove('hidden');
+            } else {
+                setTimeout(fitPaperToScreen, 60);
+            }
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            const loginTab = document.getElementById('auth-tab-login');
+            const regTab = document.getElementById('auth-tab-register');
+            const nameGrp = document.getElementById('auth-name-group');
+            const schoolGrp = document.getElementById('auth-school-group');
+            const submitBtn = document.getElementById('auth-submit-btn');
+
+            if (mode === 'register') {
+                regTab.className = "py-2 rounded-lg bg-white text-indigo-700 shadow-xs transition";
+                loginTab.className = "py-2 rounded-lg text-slate-600 transition";
+                nameGrp.classList.remove('hidden');
+                schoolGrp.classList.remove('hidden');
+                submitBtn.textContent = "Create Teacher Account";
+            } else {
+                loginTab.className = "py-2 rounded-lg bg-white text-indigo-700 shadow-xs transition";
+                regTab.className = "py-2 rounded-lg text-slate-600 transition";
+                nameGrp.classList.add('hidden');
+                schoolGrp.classList.add('hidden');
+                submitBtn.textContent = "Sign In to Workspace";
+            }
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const rawName = document.getElementById('auth-name').value.trim();
+            const rawSchool = document.getElementById('auth-school').value.trim();
+
+            const inferredName = rawName || email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+            userProfile = {
+                name: inferredName || "Teacher",
+                email: email || "teacher@examcraft.edu",
+                subject: "General / Science",
+                defaultSchool: rawSchool || "ST. JOSEPH'S HIGHER SECONDARY SCHOOL",
+                defaultSubHeader: "Affiliated to Kerala State Board",
+                autoFillSchool: true,
+                authProvider: "email"
+            };
+
+            completeLoginSuccess(`Welcome, ${userProfile.name}!`);
+        }
+
+        // Google Login SSO Handlers
+        function openGoogleSsoModal() {
+            document.getElementById('google-sso-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeGoogleSsoModal() {
+            document.getElementById('google-sso-modal').classList.add('hidden');
+        }
+
+        function handleCustomGoogleSso(e) {
+            e.preventDefault();
+            const name = document.getElementById('google-custom-name').value.trim();
+            const email = document.getElementById('google-custom-email').value.trim();
+            if (!name || !email) return;
+            completeGoogleSso(name, email, "ST. JOSEPH'S HIGHER SECONDARY SCHOOL", "General");
+        }
+
+        function completeGoogleSso(name, email, school, subject) {
+            closeGoogleSsoModal();
+            userProfile = {
+                name: name,
+                email: email,
+                subject: subject,
+                defaultSchool: school,
+                defaultSubHeader: "Affiliated to Kerala State Board • Kozhikode",
+                autoFillSchool: true,
+                authProvider: "google"
+            };
+            completeLoginSuccess(`Signed in with Google as ${name}`);
+        }
+
+        function loginWithDemoAccount() {
+            userProfile = {
+                name: "Anitha Krishnan",
+                email: "anitha.krishnan@ghss.edu.in",
+                subject: "Basic Science",
+                defaultSchool: "ST. JOSEPH'S HIGHER SECONDARY SCHOOL",
+                defaultSubHeader: "Affiliated to Kerala State Board • Kozhikode",
+                autoFillSchool: true,
+                authProvider: "demo"
+            };
+            completeLoginSuccess("Signed in as Anitha Krishnan");
+        }
+
+        function skipLogin() {
+            userProfile = {
+                name: "Guest Teacher",
+                email: "guest@examcraft.app",
+                subject: "",
+                defaultSchool: "",
+                defaultSubHeader: "",
+                autoFillSchool: false,
+                authProvider: "guest"
+            };
+            completeLoginSuccess("Skipped login — continuing as Guest");
+        }
+
+        function completeLoginSuccess(message) {
+            localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(userProfile));
+            document.getElementById('login-screen').classList.add('hidden');
+            syncProfileUI();
+            renderPreviewPaper();
+            setTimeout(fitPaperToScreen, 60);
+            showToast(message, "success");
+        }
+
+        function logoutUser() {
+            localStorage.removeItem(STORAGE_KEY_USER);
+            userProfile = null;
+            switchAppView('builder');
+            document.getElementById('login-screen').classList.remove('hidden');
+            showToast("Signed out", "info");
+        }
+
+        // =========================================================================
+        // SKIN / THEME SWITCHER
+        // =========================================================================
+        function applySkin(skinId, notify = true) {
+            const found = SKINS.find(s => s.id === skinId) || SKINS[0];
+            currentSkin = found.id;
+            document.body.setAttribute('data-skin', found.id);
+            localStorage.setItem(STORAGE_KEY_SKIN, found.id);
+            if (notify) {
+                showToast(`Skin switched to ${found.name}`, "success");
+            }
+        }
+
+        function openSkinModal() {
+            const list = document.getElementById('skin-options-list');
+            list.innerHTML = SKINS.map(skin => {
+                const isActive = currentSkin === skin.id;
+                return `
+                    <button type="button" onclick="selectSkinFromModal('${skin.id}')" class="w-full p-3.5 rounded-2xl border ${isActive ? 'border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-200' : 'border-slate-200 hover:border-slate-300 bg-white'} flex items-center justify-between gap-3 text-left transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl border border-slate-300 overflow-hidden flex flex-col shrink-0 shadow-2xs">
+                                <div class="h-1/2 w-full" style="background-color: ${skin.swatchHeader};"></div>
+                                <div class="h-1/2 w-full" style="background-color: ${skin.swatchPaper};"></div>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="font-bold text-slate-900 text-sm">${skin.name}</p>
+                                <p class="text-xs text-slate-500 truncate">${skin.desc}</p>
+                            </div>
+                        </div>
+                        ${isActive ? `<span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>` : ''}
+                    </button>
+                `;
+            }).join('');
+            document.getElementById('skin-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function selectSkinFromModal(skinId) {
+            applySkin(skinId, true);
+            closeSkinModal();
+        }
+
+        function closeSkinModal() {
+            document.getElementById('skin-modal').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // NAVIGATION BETWEEN VIEWS (Builder, History, Profile)
+        // =========================================================================
+        function switchAppView(view) {
+            currentView = view;
+            const mainWorkspace = document.getElementById('main-workspace');
+            const historyView = document.getElementById('history-view');
+            const profileView = document.getElementById('profile-view');
+
+            mainWorkspace.classList.add('hidden');
+            historyView.classList.add('hidden');
+            profileView.classList.add('hidden');
+
+            ['builder', 'history', 'profile'].forEach(v => {
+                const btn = document.getElementById(`desk-nav-${v}`);
+                if (btn) {
+                    btn.className = v === view
+                        ? "px-3.5 py-1.5 rounded-lg bg-white text-slate-900 shadow-xs flex items-center gap-1.5 transition"
+                        : "px-3.5 py-1.5 rounded-lg text-white/85 hover:text-white flex items-center gap-1.5 transition";
+                }
+            });
+
+            if (view === 'builder') {
+                mainWorkspace.classList.remove('hidden');
+                setTimeout(fitPaperToScreen, 30);
+            } else if (view === 'history') {
+                historyView.classList.remove('hidden');
+                populateClassFilterOptions();
+                renderHistoryView();
+            } else if (view === 'profile') {
+                profileView.classList.remove('hidden');
+                syncProfileUI();
+            }
+
+            updateMobileNavHighlight();
+            lucide.createIcons();
+        }
+
+        function handleMobileNav(tab) {
+            if (tab === 'edit' || tab === 'preview') {
+                currentMobileTab = tab;
+                switchAppView('builder');
+                switchMobileTab(tab);
+            } else if (tab === 'history') {
+                switchAppView('history');
+            } else if (tab === 'profile') {
+                switchAppView('profile');
+            }
+            updateMobileNavHighlight();
+        }
+
+        function updateMobileNavHighlight() {
+            const activeTab = currentView === 'builder' ? currentMobileTab : currentView;
+            ['edit', 'preview', 'history', 'profile'].forEach(t => {
+                const btn = document.getElementById(`mob-nav-${t}`);
+                if (!btn) return;
+                if (t === activeTab) {
+                    btn.className = "relative flex flex-col items-center justify-center gap-1 text-indigo-600 font-semibold border-t-2 border-indigo-600 bg-indigo-50/40 transition";
+                } else {
+                    btn.className = "relative flex flex-col items-center justify-center gap-1 text-slate-500 font-medium border-t-2 border-transparent hover:text-slate-800 transition";
+                }
+            });
+        }
+
+        // =========================================================================
+        // PERSISTENCE & HISTORY MANAGEMENT
+        // =========================================================================
+        function saveActiveState() {
+            appState.updatedAt = Date.now();
+            try {
+                localStorage.setItem(STORAGE_KEY_ACTIVE, JSON.stringify(appState));
+            } catch (e) {
+                showToast("Storage full! Try smaller images.", "error");
+            }
+            saveCurrentPaperToHistory(false);
+        }
+
+        function saveHistoryToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(papersHistory));
+            } catch (e) {
+                console.warn("History storage limit reached");
+            }
+            updateHistoryBadges();
+        }
+
+        function saveCurrentPaperToHistory(showNotification = true) {
+            if (!appState.id) appState.id = generateId('paper');
+            appState.updatedAt = Date.now();
+
+            const snapshot = JSON.parse(JSON.stringify(appState));
+            const existingIdx = papersHistory.findIndex(p => p.id === snapshot.id);
+
+            if (existingIdx >= 0) {
+                papersHistory[existingIdx] = snapshot;
+            } else {
+                papersHistory.unshift(snapshot);
+            }
+
+            saveHistoryToStorage();
+            document.getElementById('header-paper-status').textContent =
+                (appState.meta.subject || appState.meta.examTitle || "Saved Paper") + " • Saved";
+
+            if (showNotification) {
+                showToast("Question paper saved to History!", "success");
+            }
+        }
+
+        function updateHistoryBadges() {
+            const count = papersHistory.length;
+            const deskBadge = document.getElementById('desk-history-count');
+            if (deskBadge) deskBadge.textContent = count;
+        }
+
+        function createNewBlankPaper() {
+            saveCurrentPaperToHistory(false);
+
+            const useDefaultSchool = userProfile && userProfile.autoFillSchool;
+            appState = {
+                id: generateId('paper'),
+                updatedAt: Date.now(),
+                meta: {
+                    schoolName: useDefaultSchool ? (userProfile.defaultSchool || "") : "",
+                    subHeader: useDefaultSchool ? (userProfile.defaultSubHeader || "") : "",
+                    examTitle: "",
+                    className: "",
+                    subject: useDefaultSchool ? (userProfile.subject || "") : "",
+                    date: new Date().toLocaleDateString('en-GB'),
+                    duration: "1½ Hours",
+                    manualMaxMarks: "",
+                    instructions: "Answer all questions. Marks are indicated against each question.",
+                    showStudentFields: true,
+                    fontStyle: "serif"
+                },
+                items: [
+                    {
+                        id: generateId('q'),
+                        type: 'question',
+                        customNo: '',
+                        text: '',
+                        marks: 1,
+                        image: null,
+                        imageWidth: 'medium',
+                        options: []
+                    }
+                ]
+            };
+
+            saveActiveState();
+            syncMetaInputs();
+            renderEditorItems();
+            renderPreviewPaper();
+            switchAppView('builder');
+            switchMobileTab('edit');
+            showToast("Started a new blank question paper", "success");
+        }
+
+        function loadPaperFromHistory(paperId, autoPrint = false) {
+            const found = papersHistory.find(p => p.id === paperId);
+            if (!found) return;
+
+            appState = JSON.parse(JSON.stringify(found));
+            localStorage.setItem(STORAGE_KEY_ACTIVE, JSON.stringify(appState));
+
+            syncMetaInputs();
+            renderEditorItems();
+            renderPreviewPaper();
+            switchAppView('builder');
+            switchMobileTab(autoPrint ? 'preview' : 'edit');
+
+            if (autoPrint) {
+                setTimeout(() => window.print(), 300);
+            } else {
+                showToast(`Opened "${appState.meta.subject || 'Question Paper'}"`, "info");
+            }
+        }
+
+        function duplicateHistoryPaper(paperId) {
+            const found = papersHistory.find(p => p.id === paperId);
+            if (!found) return;
+            const copy = JSON.parse(JSON.stringify(found));
+            copy.id = generateId('paper');
+            copy.updatedAt = Date.now();
+            copy.meta.examTitle = (copy.meta.examTitle ? copy.meta.examTitle + " (Copy)" : "Untitled Paper (Copy)");
+            papersHistory.unshift(copy);
+            saveHistoryToStorage();
+            renderHistoryView();
+            showToast("Duplicated question paper", "success");
+        }
+
+        function deleteHistoryPaper(paperId) {
+            papersHistory = papersHistory.filter(p => p.id !== paperId);
+            saveHistoryToStorage();
+            renderHistoryView();
+            showToast("Deleted from history", "info");
+        }
+
+        function populateClassFilterOptions() {
+            const select = document.getElementById('history-filter-class');
+            const classes = new Set();
+            papersHistory.forEach(p => {
+                if (p.meta && p.meta.className && p.meta.className.trim()) {
+                    classes.add(p.meta.className.trim());
+                }
+            });
+            select.innerHTML = `<option value="ALL">All Classes (${papersHistory.length})</option>` +
+                Array.from(classes).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        }
+
+        function renderHistoryView() {
+            const container = document.getElementById('history-list-container');
+            const query = (document.getElementById('history-search').value || '').toLowerCase().trim();
+            const classFilter = document.getElementById('history-filter-class').value;
+
+            const filtered = papersHistory
+                .slice()
+                .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+                .filter(p => {
+                    const m = p.meta || {};
+                    const matchesClass = classFilter === 'ALL' || (m.className || '').trim() === classFilter;
+                    const haystack = `${m.schoolName || ''} ${m.examTitle || ''} ${m.subject || ''} ${m.className || ''}`.toLowerCase();
+                    return matchesClass && (!query || haystack.includes(query));
+                });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="md:col-span-2 bg-white rounded-2xl border-2 border-dashed border-slate-200 p-10 text-center space-y-2">
+                        <i data-lucide="folder-open" class="w-10 h-10 text-slate-300 mx-auto"></i>
+                        <p class="font-semibold text-slate-700 text-sm">No question papers found</p>
+                        <p class="text-xs text-slate-500">Create a new question paper or clear your search filter.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map(paper => {
+                const m = paper.meta || {};
+                const qCount = (paper.items || []).filter(i => i.type === 'question').length;
+                const totalMarks = (paper.items || []).reduce((sum, i) => i.type === 'question' ? sum + (parseFloat(i.marks) || 0) : sum, 0);
+                const dateStr = paper.updatedAt ? new Date(paper.updatedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Saved';
+                const isCurrent = appState && appState.id === paper.id;
+
+                return `
+                    <div class="bg-white rounded-2xl border ${isCurrent ? 'border-indigo-400 ring-2 ring-indigo-100' : 'border-slate-200/90'} p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-4 hover:shadow-md transition">
+                        <div class="space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="px-2.5 py-0.5 rounded-lg skin-badge-soft border font-bold text-xs">${escapeHtml(m.className || 'General')}</span>
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-800 font-bold text-xs">${Math.round(totalMarks * 10) / 10} Marks</span>
+                                    <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-medium text-xs">${qCount} Qs</span>
+                                </div>
+                                <span class="text-[11px] text-slate-400 shrink-0">${dateStr}</span>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base leading-snug">${escapeHtml(m.subject || 'Untitled Subject')}</h3>
+                                <p class="text-xs font-semibold text-slate-600 mt-0.5">${escapeHtml(m.examTitle || 'Examination Paper')}</p>
+                                <p class="text-xs text-slate-400 truncate mt-0.5">${escapeHtml(m.schoolName || 'No school name specified')}</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <button type="button" onclick="loadPaperFromHistory('${paper.id}', false)" class="flex-1 py-2 px-3 rounded-xl skin-btn-primary font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                <span>Open & Edit</span>
+                            </button>
+                            <button type="button" onclick="loadPaperFromHistory('${paper.id}', true)" title="Print / PDF" class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition">
+                                <i data-lucide="printer" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="duplicateHistoryPaper('${paper.id}')" title="Duplicate" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="deleteHistoryPaper('${paper.id}')" title="Delete" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // PROFILE SYNC & STATS
+        // =========================================================================
+        function syncProfileUI() {
+            const u = userProfile || { name: "Teacher", email: "teacher@examcraft.app", subject: "", defaultSchool: "", defaultSubHeader: "", autoFillSchool: false, authProvider: "guest" };
+            const initials = (u.name || "T").split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+
+            document.getElementById('profile-avatar').textContent = initials;
+            document.getElementById('profile-display-name').textContent = u.name;
+            document.getElementById('profile-display-email').textContent = u.email;
+
+            const badge = document.getElementById('profile-auth-badge');
+            if (u.authProvider === 'google') {
+                badge.textContent = "Google Account";
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            document.getElementById('prof-inp-name').value = u.name || '';
+            document.getElementById('prof-inp-subject').value = u.subject || '';
+            document.getElementById('prof-inp-school').value = u.defaultSchool || '';
+            document.getElementById('prof-inp-subschool').value = u.defaultSubHeader || '';
+            document.getElementById('prof-chk-autofill').checked = !!u.autoFillSchool;
+
+            let totalQs = 0;
+            let totalMarks = 0;
+            papersHistory.forEach(p => {
+                (p.items || []).forEach(i => {
+                    if (i.type === 'question') {
+                        totalQs++;
+                        totalMarks += (parseFloat(i.marks) || 0);
+                    }
+                });
+            });
+
+            document.getElementById('stat-papers-count').textContent = papersHistory.length;
+            document.getElementById('stat-questions-count').textContent = totalQs;
+            document.getElementById('stat-total-marks').textContent = Math.round(totalMarks);
+        }
+
+        function saveTeacherProfile(e) {
+            e.preventDefault();
+            userProfile = {
+                ...(userProfile || {}),
+                name: document.getElementById('prof-inp-name').value.trim() || "Teacher",
+                email: (userProfile && userProfile.email) || "teacher@examcraft.app",
+                subject: document.getElementById('prof-inp-subject').value.trim(),
+                defaultSchool: document.getElementById('prof-inp-school').value.trim(),
+                defaultSubHeader: document.getElementById('prof-inp-subschool').value.trim(),
+                autoFillSchool: document.getElementById('prof-chk-autofill').checked
+            };
+            localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(userProfile));
+            syncProfileUI();
+            showToast("Teacher profile saved!", "success");
+        }
+
+        // =========================================================================
+        // EDITOR INPUTS & CRUD OPERATIONS
+        // =========================================================================
+        function syncMetaInputs() {
+            const m = appState.meta;
+            document.getElementById('inp-school').value = m.schoolName || '';
+            document.getElementById('inp-subschool').value = m.subHeader || '';
+            document.getElementById('inp-exam').value = m.examTitle || '';
+            document.getElementById('inp-class').value = m.className || '';
+            document.getElementById('inp-subject').value = m.subject || '';
+            document.getElementById('inp-date').value = m.date || '';
+            document.getElementById('inp-time').value = m.duration || '';
+            document.getElementById('inp-maxmarks').value = m.manualMaxMarks || '';
+            document.getElementById('inp-instructions').value = m.instructions || '';
+            document.getElementById('chk-student-info').checked = !!m.showStudentFields;
+            updateFontButtonsUI(m.fontStyle || 'serif');
+        }
+
+        function updateMeta(key, value) {
+            appState.meta[key] = value;
+            saveActiveState();
+            renderPreviewPaper();
+        }
+
+        function setPaperFont(style) {
+            appState.meta.fontStyle = style;
+            updateFontButtonsUI(style);
+            saveActiveState();
+            renderPreviewPaper();
+        }
+
+        function updateFontButtonsUI(style) {
+            const serifBtn = document.getElementById('btn-font-serif');
+            const sansBtn = document.getElementById('btn-font-sans');
+            if (style === 'sans') {
+                sansBtn.className = "px-2.5 py-1 rounded-md font-medium bg-white shadow-sm text-indigo-700";
+                serifBtn.className = "px-2.5 py-1 rounded-md font-medium text-slate-600";
+            } else {
+                serifBtn.className = "px-2.5 py-1 rounded-md font-medium bg-white shadow-sm text-indigo-700";
+                sansBtn.className = "px-2.5 py-1 rounded-md font-medium text-slate-600";
+            }
+        }
+
+        function generateId(prefix) {
+            return `${prefix}-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
+        }
+
+        function addQuestion() {
+            const newQ = {
+                id: generateId('q'),
+                type: 'question',
+                customNo: '',
+                text: '',
+                marks: 1,
+                image: null,
+                imageWidth: 'medium',
+                options: []
+            };
+            appState.items.push(newQ);
+            saveActiveState();
+            renderEditorItems();
+            renderPreviewPaper();
+            showToast("New question added", "success");
+
+            setTimeout(() => {
+                const el = document.getElementById(`q-text-${newQ.id}`);
+                if (el) {
+                    el.focus();
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 60);
+        }
+
+        function addSection() {
+            const newSec = {
+                id: generateId('sec'),
+                type: 'section',
+                title: 'SECTION - New Part',
+                subtitle: ''
+            };
+            appState.items.push(newSec);
+            saveActiveState();
+            renderEditorItems();
+            renderPreviewPaper();
+            showToast("Section header added", "success");
+        }
+
+        function updateItem(id, field, value) {
+            const item = appState.items.find(i => i.id === id);
+            if (!item) return;
+            item[field] = value;
+            saveActiveState();
+            renderPreviewPaper();
+        }
+
+        function deleteItem(id) {
+            appState.items = appState.items.filter(i => i.id !== id);
+            saveActiveState();
+            renderEditorItems();
+            renderPreviewPaper();
+            showToast("Item removed", "info");
+        }
+
+        function moveItem(index, direction) {
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= appState.items.length) return;
+            const temp = appState.items[index];
+            appState.items[index] = appState.items[targetIndex];
+            appState.items[targetIndex] = temp;
+            saveActiveState();
+            renderEditorItems();
+            renderPreviewPaper();
+        }
+
+        function toggleOptions(id) {
+            const item = appState.items.find(i => i.id === id);
+            if (!item) return;
+            item.options = (item.options && item.options.length > 0) ? [] : ["", "", "", ""];
+            saveActiveState();
+            renderEditorItems();
+            renderPreviewPaper();
+        }
+
+        function updateOption(id, optIndex, value) {
+            const item = appState.items.find(i => i.id === id);
+            if (!item || !item.options) return;
+            item.options[optIndex] = value;
+            saveActiveState();
+            renderPreviewPaper();
+        }
+
+        function addOptionField(id) {
+            const item = appState.items.find(i => i.id === id);
+            if (!item) return;
+            if (!item.options) item.options = [];
+            if (item.options.length >= 6) return;
+            item.options.push("");
+            saveActiveState();
+            renderEditorItems();
+            renderPreviewPaper();
+        }
+
+        function removeOptionField(id, optIndex) {
+            const item = appState.items.find(i => i.id === id);
+            if (!item || !item.options) return;
+            item.options.splice(optIndex, 1);
+            saveActiveState();
+            renderEditorItems();
+            renderPreviewPaper();
+        }
+
+        function handleImageUpload(id, inputEl) {
+            const file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const MAX_WIDTH = 900;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > MAX_WIDTH) {
+                        height = Math.round((height * MAX_WIDTH) / width);
+                        width = MAX_WIDTH;
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = "#ffffff";
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    updateItem(id, 'image', compressedDataUrl);
+                    renderEditorItems();
+                    showToast("Image attached to question", "success");
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeImage(id) {
+            updateItem(id, 'image', null);
+            renderEditorItems();
+        }
+
+        // =========================================================================
+        // RENDER EDITOR CARDS
+        // =========================================================================
+        function renderEditorItems() {
+            const container = document.getElementById('items-container');
+            container.innerHTML = '';
+
+            let qCounter = 0;
+
+            if (appState.items.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border-2 border-dashed border-slate-200 p-8 text-center space-y-2">
+                        <div class="w-12 h-12 rounded-full skin-badge-soft border flex items-center justify-center mx-auto">
+                            <i data-lucide="file-plus-2" class="w-6 h-6"></i>
+                        </div>
+                        <p class="font-semibold text-slate-700 text-sm">No questions added yet</p>
+                        <p class="text-xs text-slate-500">Tap "Add Question" below to start building your paper.</p>
+                    </div>
+                `;
+                document.getElementById('question-count-badge').textContent = '0';
+                lucide.createIcons();
+                return;
+            }
+
+            appState.items.forEach((item, index) => {
+                const isFirst = index === 0;
+                const isLast = index === appState.items.length - 1;
+
+                if (item.type === 'section') {
+                    const secCard = document.createElement('div');
+                    secCard.className = "bg-indigo-50/70 rounded-2xl border border-indigo-200 p-3.5 sm:p-4 space-y-2.5 shadow-2xs";
+                    secCard.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider skin-badge-soft border px-2.5 py-1 rounded-lg">
+                                <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                                Section Header
+                            </span>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="moveItem(${index}, -1)" ${isFirst ? 'disabled' : ''} class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 disabled:opacity-30 hover:bg-slate-100">
+                                    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="moveItem(${index}, 1)" ${isLast ? 'disabled' : ''} class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 disabled:opacity-30 hover:bg-slate-100">
+                                    <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="deleteItem('${item.id}')" class="p-1.5 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 ml-1">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <input type="text" value="${escapeHtml(item.title)}" oninput="updateItem('${item.id}', 'title', this.value)" placeholder="Section Title (e.g., PART A - Answer all questions)" class="w-full px-3 py-2 rounded-xl bg-white border border-indigo-200 focus:border-indigo-500 outline-none text-sm font-bold text-slate-800">
+                        <input type="text" value="${escapeHtml(item.subtitle || '')}" oninput="updateItem('${item.id}', 'subtitle', this.value)" placeholder="Section instruction (Optional)" class="w-full px-3 py-1.5 rounded-xl bg-white border border-indigo-100 focus:border-indigo-500 outline-none text-xs text-slate-600">
+                    `;
+                    container.appendChild(secCard);
+                } else {
+                    qCounter++;
+                    const displayNo = item.customNo ? item.customNo : qCounter;
+                    const hasOptions = item.options && item.options.length > 0;
+
+                    const qCard = document.createElement('div');
+                    qCard.className = "bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 space-y-3 shadow-sm hover:border-indigo-200 transition";
+                    
+                    let optionsHtml = '';
+                    if (hasOptions) {
+                        const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                        optionsHtml = `
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-semibold text-slate-600">MCQ Options</span>
+                                    ${item.options.length < 6 ? `<button type="button" onclick="addOptionField('${item.id}')" class="text-xs text-indigo-600 font-semibold hover:underline">+ Add Option</button>` : ''}
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    ${item.options.map((opt, oIdx) => `
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="w-6 h-6 rounded-md skin-badge-soft border font-bold text-xs flex items-center justify-center shrink-0">${letters[oIdx] || oIdx + 1}</span>
+                                            <input type="text" value="${escapeHtml(opt)}" oninput="updateOption('${item.id}', ${oIdx}, this.value)" placeholder="Option ${letters[oIdx]}" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 focus:border-indigo-500 outline-none text-xs bg-white">
+                                            ${item.options.length > 2 ? `<button type="button" onclick="removeOptionField('${item.id}', ${oIdx})" class="text-slate-400 hover:text-rose-500 p-1"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    let imageHtml = '';
+                    if (item.image) {
+                        imageHtml = `
+                            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-center gap-3">
+                                <img src="${item.image}" alt="Question diagram" class="h-20 w-auto object-contain rounded-lg border border-slate-200 bg-white p-1">
+                                <div class="flex-1 flex flex-wrap items-center justify-between gap-2 w-full">
+                                    <div class="flex items-center gap-1 text-xs">
+                                        <span class="text-slate-500 font-medium mr-1">Size:</span>
+                                        ${['small', 'medium', 'large'].map(sz => `
+                                            <button type="button" onclick="updateItem('${item.id}', 'imageWidth', '${sz}'); renderEditorItems();" class="px-2 py-1 rounded-md capitalize font-medium ${item.imageWidth === sz ? 'skin-btn-primary' : 'bg-white border border-slate-200 text-slate-600'}">${sz}</button>
+                                        `).join('')}
+                                    </div>
+                                    <button type="button" onclick="removeImage('${item.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-semibold flex items-center gap-1">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    qCard.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-bold text-xs">Q.${displayNo}</span>
+                                <input type="text" value="${escapeHtml(item.customNo || '')}" oninput="updateItem('${item.id}', 'customNo', this.value)" placeholder="No." title="Custom Question Number" class="w-12 px-2 py-1 rounded-lg border border-slate-200 text-xs text-center focus:border-indigo-500 outline-none">
+                            </div>
+
+                            <div class="flex items-center gap-1.5">
+                                <div class="flex items-center bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">
+                                    <span class="text-[11px] font-semibold text-amber-800 mr-1">Marks:</span>
+                                    <input type="number" step="0.5" min="0" value="${item.marks}" oninput="updateItem('${item.id}', 'marks', parseFloat(this.value) || 0)" class="w-12 bg-white border border-amber-300 rounded px-1.5 py-0.5 text-xs font-bold text-slate-900 text-center focus:outline-none">
+                                </div>
+
+                                <button type="button" onclick="moveItem(${index}, -1)" ${isFirst ? 'disabled' : ''} class="p-1.5 rounded-lg border border-slate-200 text-slate-600 disabled:opacity-30 hover:bg-slate-100">
+                                    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="moveItem(${index}, 1)" ${isLast ? 'disabled' : ''} class="p-1.5 rounded-lg border border-slate-200 text-slate-600 disabled:opacity-30 hover:bg-slate-100">
+                                    <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="deleteItem('${item.id}')" class="p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <textarea id="q-text-${item.id}" rows="2" oninput="updateItem('${item.id}', 'text', this.value)" placeholder="Type question here (English / മലയാളം)..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm leading-relaxed transition">${escapeHtml(item.text)}</textarea>
+                        </div>
+
+                        ${imageHtml}
+                        ${optionsHtml}
+
+                        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 text-xs font-semibold transition">
+                                <i data-lucide="image-plus" class="w-3.5 h-3.5 text-indigo-600"></i>
+                                <span>${item.image ? 'Change Image' : 'Add Image'}</span>
+                                <input type="file" accept="image/*" onchange="handleImageUpload('${item.id}', this)" class="hidden">
+                            </label>
+
+                            <button type="button" onclick="toggleOptions('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl ${hasOptions ? 'skin-badge-soft border' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} text-xs font-semibold transition">
+                                <i data-lucide="list-checks" class="w-3.5 h-3.5 text-indigo-600"></i>
+                                <span>${hasOptions ? 'Remove Options' : 'Add MCQ Options'}</span>
+                            </button>
+                        </div>
+                    `;
+
+                    container.appendChild(qCard);
+                }
+            });
+
+            document.getElementById('question-count-badge').textContent = qCounter;
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // TRUE MULTI-PAGE A4 PAGINATION & LIVE PREVIEW RENDERER
+        // =========================================================================
+        function renderPreviewPaper() {
+            const pagesStack = document.getElementById('pages-stack');
+            const measureStage = document.getElementById('pagination-measure-stage');
+            const m = appState.meta;
+
+            // Apply Font Mode to Measure Stage
+            if (m.fontStyle === 'sans') {
+                measureStage.classList.add('sans-mode');
+            } else {
+                measureStage.classList.remove('sans-mode');
+            }
+
+            // Calculate Total Marks
+            let calculatedMarks = 0;
+            appState.items.forEach(item => {
+                if (item.type === 'question') {
+                    calculatedMarks += (parseFloat(item.marks) || 0);
+                }
+            });
+            calculatedMarks = Math.round(calculatedMarks * 100) / 100;
+            document.getElementById('header-total-marks').textContent = calculatedMarks;
+
+            const displayMaxMarks = (m.manualMaxMarks && m.manualMaxMarks.trim() !== '')
+                ? m.manualMaxMarks.trim()
+                : calculatedMarks;
+
+            // Build Page 1 Formal School Header HTML
+            const studentFieldsHtml = m.showStudentFields ? `
+                <div class="grid grid-cols-12 gap-4 text-[13px] pt-2.5 pb-1 border-b border-black">
+                    <div class="col-span-7 flex items-end gap-1.5">
+                        <span class="font-semibold shrink-0">Name:</span>
+                        <span class="flex-1 border-b border-dotted border-black mb-1"></span>
+                    </div>
+                    <div class="col-span-3 flex items-end gap-1.5">
+                        <span class="font-semibold shrink-0">Class/Div:</span>
+                        <span class="flex-1 border-b border-dotted border-black mb-1"></span>
+                    </div>
+                    <div class="col-span-2 flex items-end gap-1.5">
+                        <span class="font-semibold shrink-0">Roll No:</span>
+                        <span class="flex-1 border-b border-dotted border-black mb-1"></span>
+                    </div>
+                </div>
+            ` : '';
+
+            const instructionsHtml = (m.instructions && m.instructions.trim() !== '') ? `
+                <div class="py-2 border-b border-black text-[12.5px] leading-snug">
+                    <span class="font-bold underline">General Instructions:</span>
+                    <div class="mt-0.5 whitespace-pre-line">${escapeHtml(m.instructions)}</div>
+                </div>
+            ` : '';
+
+            const page1HeaderHtml = `
+                <div id="measure-p1-header" class="mb-2.5">
+                    <div class="text-center border-b-2 border-black pb-2.5">
+                        <h1 class="text-[20px] font-bold uppercase tracking-wide leading-tight">
+                            ${escapeHtml(m.schoolName || 'SCHOOL / INSTITUTION NAME')}
+                        </h1>
+                        ${m.subHeader ? `<p class="text-[12.5px] mt-0.5">${escapeHtml(m.subHeader)}</p>` : ''}
+                        ${m.examTitle ? `<h2 class="text-[15.5px] font-bold uppercase mt-1.5 tracking-wider">${escapeHtml(m.examTitle)}</h2>` : ''}
+                    </div>
+
+                    <div class="py-2 border-b-2 border-black text-[13.5px] font-semibold space-y-1">
+                        <div class="flex justify-between items-center gap-2">
+                            <div>Class: <span class="font-bold">${escapeHtml(m.className || '______')}</span></div>
+                            <div>Subject: <span class="font-bold">${escapeHtml(m.subject || '____________')}</span></div>
+                            <div>Max. Marks: <span class="font-bold">${escapeHtml(String(displayMaxMarks))}</span></div>
+                        </div>
+                        <div class="flex justify-between items-center gap-2 text-[13px]">
+                            <div>Date: <span class="font-normal">${escapeHtml(m.date || '__________')}</span></div>
+                            <div>Time: <span class="font-normal">${escapeHtml(m.duration || '________')}</span></div>
+                        </div>
+                    </div>
+
+                    ${studentFieldsHtml}
+                    ${instructionsHtml}
+                </div>
+            `;
+
+            // Running Header for Page 2, Page 3, ...
+            const runningHeaderHtml = `
+                <div id="measure-running-header" class="pb-2 mb-3 border-b border-black flex items-center justify-between text-[11.5px] font-semibold">
+                    <span>${escapeHtml(m.subject || 'Question Paper')} ${m.className ? `(${escapeHtml(m.className)})` : ''}</span>
+                    <span class="uppercase tracking-wide">${escapeHtml(m.examTitle || m.schoolName || '')}</span>
+                </div>
+            `;
+
+            // Build HTML for each Section & Question block
+            let qNum = 0;
+            const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+            const itemBlocks = appState.items.map(item => {
+                if (item.type === 'section') {
+                    return {
+                        id: item.id,
+                        type: 'section',
+                        html: `
+                            <div class="section-header-block pt-3.5 pb-2 text-center">
+                                <h3 class="font-bold text-[15px] uppercase tracking-wide underline underline-offset-4">${escapeHtml(item.title)}</h3>
+                                ${item.subtitle ? `<p class="text-[12.5px] italic mt-0.5">${escapeHtml(item.subtitle)}</p>` : ''}
+                            </div>
+                        `
+                    };
+                } else {
+                    qNum++;
+                    const labelNo = item.customNo && item.customNo.trim() !== '' ? item.customNo.trim() : qNum;
+                    const marksVal = parseFloat(item.marks) || 0;
+
+                    let imgWidthClass = 'max-w-[55%]';
+                    if (item.imageWidth === 'small') imgWidthClass = 'max-w-[32%]';
+                    if (item.imageWidth === 'large') imgWidthClass = 'max-w-[85%]';
+
+                    const imgBlock = item.image ? `
+                        <div class="my-2">
+                            <img src="${item.image}" alt="Figure" class="${imgWidthClass} max-h-[230px] object-contain border border-neutral-300 p-1">
+                        </div>
+                    ` : '';
+
+                    const optsBlock = (item.options && item.options.length > 0) ? `
+                        <div class="grid grid-cols-2 gap-x-6 gap-y-1 mt-1.5 pl-1 text-[13.5px]">
+                            ${item.options.map((opt, idx) => `
+                                <div class="flex items-start gap-1.5">
+                                    <span class="font-semibold">(${letters[idx] || idx + 1})</span>
+                                    <span>${escapeHtml(opt || '........')}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : '';
+
+                    return {
+                        id: item.id,
+                        type: 'question',
+                        html: `
+                            <div class="question-block py-2 flex items-start justify-between gap-4 text-[14px]">
+                                <div class="flex items-start gap-2.5 flex-1">
+                                    <span class="font-bold shrink-0 min-w-[24px]">${escapeHtml(String(labelNo))}.</span>
+                                    <div class="flex-1">
+                                        <div class="whitespace-pre-line">${escapeHtml(item.text || '(Empty Question)')}</div>
+                                        ${imgBlock}
+                                        ${optsBlock}
+                                    </div>
+                                </div>
+                                <div class="font-bold shrink-0 text-right min-w-[36px] text-[13.5px]">
+                                    ${marksVal > 0 ? `(${marksVal})` : ''}
+                                </div>
+                            </div>
+                        `
+                    };
+                }
+            });
+
+            // Measure exact heights in pixels inside the hidden 210mm A4 stage
+            measureStage.innerHTML = `
+                <div id="m-a4-ref" style="height: 297mm; padding: 15mm 17mm 13mm 17mm; box-sizing: border-box;"></div>
+                ${page1HeaderHtml}
+                ${runningHeaderHtml}
+                <div id="m-items-list">${itemBlocks.map(b => `<div class="m-item-wrap">${b.html}</div>`).join('')}</div>
+            `;
+
+            const a4RefEl = document.getElementById('m-a4-ref');
+            const totalA4Px = a4RefEl.offsetHeight || 1122;
+            // Inner printable height = 297mm - (15mm top + 13mm bottom padding = 28mm) - footer reserve (48px)
+            const verticalPaddingPx = totalA4Px * (28 / 297);
+            const footerReservePx = 52;
+            const maxBodyHeightPx = totalA4Px - verticalPaddingPx - footerReservePx;
+
+            const p1HeaderHeight = document.getElementById('measure-p1-header').offsetHeight || 180;
+            const runningHeaderHeight = document.getElementById('measure-running-header').offsetHeight || 36;
+            const measuredWraps = Array.from(measureStage.querySelectorAll('.m-item-wrap'));
+
+            // Distribute blocks across A4 pages
+            const pages = [[]];
+            let currentPageIdx = 0;
+            let usedHeight = p1HeaderHeight;
+
+            for (let i = 0; i < itemBlocks.length; i++) {
+                const block = itemBlocks[i];
+                const blockHeight = measuredWraps[i] ? measuredWraps[i].offsetHeight : 44;
+
+                // Lookahead: if this is a section header, ensure the section header + next question fit together
+                let requiredHeight = blockHeight;
+                if (block.type === 'section' && i + 1 < itemBlocks.length) {
+                    const nextHeight = measuredWraps[i + 1] ? measuredWraps[i + 1].offsetHeight : 44;
+                    requiredHeight += nextHeight;
+                }
+
+                // If adding this item exceeds remaining space on current page (and current page already has items), move to next A4 page
+                if (pages[currentPageIdx].length > 0 && (usedHeight + requiredHeight > maxBodyHeightPx)) {
+                    currentPageIdx++;
+                    pages[currentPageIdx] = [];
+                    usedHeight = runningHeaderHeight;
+                }
+
+                pages[currentPageIdx].push(block.html);
+                usedHeight += blockHeight;
+            }
+
+            const totalPages = pages.length;
+            const fontClass = m.fontStyle === 'sans' ? 'sans-mode' : '';
+
+            // Render Stacked A4 Pages
+            pagesStack.innerHTML = pages.map((pageBlocks, pIdx) => {
+                const pageNum = pIdx + 1;
+                const isFirstPage = pIdx === 0;
+                const isLastPage = pIdx === totalPages - 1;
+
+                const headerSection = isFirstPage ? page1HeaderHtml : runningHeaderHtml;
+                const bodyContent = pageBlocks.length > 0
+                    ? pageBlocks.join('')
+                    : '<p class="text-center text-neutral-400 italic py-12">Your questions will appear here live as you type...</p>';
+
+                const endMarkerHtml = (isLastPage && appState.items.length > 0) ? `
+                    <div class="pt-2.5 border-t border-neutral-400 text-center text-[11.5px] font-semibold tracking-widest mb-1.5">
+                        *** END OF QUESTION PAPER ***
+                    </div>
+                ` : '';
+
+                const dividerBadge = totalPages > 1 ? `
+                    <div class="page-divider-badge w-full flex items-center justify-between px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <span>A4 Sheet • Page ${pageNum} of ${totalPages}</span>
+                        <span>${isFirstPage ? 'Front Page' : 'Continuation Sheet'}</span>
+                    </div>
+                ` : '';
+
+                return `
+                    ${dividerBadge}
+                    <div class="a4-sheet exam-paper ${fontClass}">
+                        ${headerSection}
+                        <div class="flex-1 overflow-hidden">
+                            ${bodyContent}
+                        </div>
+                        <div class="mt-auto pt-2 shrink-0">
+                            ${endMarkerHtml}
+                            <div class="flex items-center justify-between text-[10.5px] font-sans tracking-wide text-neutral-400 select-none">
+                                <span>${totalPages > 1 ? `Page ${pageNum} of ${totalPages}` : ''}</span>
+                                <span>Created by ExamCraft</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Update Page Count Pill in Toolbar
+            const pageCountPill = document.getElementById('page-count-pill');
+            if (pageCountPill) {
+                pageCountPill.textContent = `${totalPages} ${totalPages === 1 ? 'Page' : 'Pages'}`;
+            }
+
+            // Re-apply scaling so scaled height matches total stacked pages
+            requestAnimationFrame(() => {
+                if (isAutoFit) {
+                    fitPaperToScreen();
+                } else {
+                    applyPaperScale();
+                }
+            });
+        }
+
+        // =========================================================================
+        // MOBILE PREVIEW SWITCH & RESPONSIVE A4 SCALING
+        // =========================================================================
+        function switchMobileTab(tab) {
+            currentMobileTab = tab;
+            const editorPane = document.getElementById('editor-pane');
+            const previewPane = document.getElementById('preview-pane');
+
+            if (tab === 'edit') {
+                editorPane.classList.remove('hidden');
+                previewPane.classList.add('hidden');
+                previewPane.classList.remove('flex');
+            } else {
+                editorPane.classList.add('hidden');
+                previewPane.classList.remove('hidden');
+                previewPane.classList.add('flex');
+
+                isAutoFit = true;
+                renderPreviewPaper();
+            }
+            updateMobileNavHighlight();
+        }
+
+        function fitPaperToScreen() {
+            const wrapper = document.getElementById('preview-scroll-wrapper');
+            const scaleTarget = document.getElementById('paper-scale-wrapper');
+            const firstSheet = document.querySelector('#pages-stack .a4-sheet');
+            if (!wrapper || !scaleTarget || !firstSheet) return;
+
+            const availableWidth = wrapper.clientWidth - 28;
+            if (availableWidth <= 0) return;
+
+            const naturalWidth = firstSheet.offsetWidth || 794;
+            let scale = availableWidth / naturalWidth;
+            if (scale > 1.05) scale = 1.05;
+            if (scale < 0.32) scale = 0.32;
+
+            currentZoom = scale;
+            isAutoFit = true;
+            applyPaperScale();
+        }
+
+        function adjustZoom(delta) {
+            isAutoFit = false;
+            currentZoom = Math.min(1.5, Math.max(0.35, currentZoom + delta));
+            applyPaperScale();
+        }
+
+        function applyPaperScale() {
+            const scaleTarget = document.getElementById('paper-scale-wrapper');
+            const pagesStack = document.getElementById('pages-stack');
+            const label = document.getElementById('zoom-level-label');
+            if (!scaleTarget || !pagesStack) return;
+
+            scaleTarget.style.transform = `scale(${currentZoom})`;
+            const scaledHeight = pagesStack.offsetHeight * currentZoom;
+            scaleTarget.style.height = `${scaledHeight}px`;
+
+            label.textContent = isAutoFit ? 'Fit' : `${Math.round(currentZoom * 100)}%`;
+        }
+
+        // =========================================================================
+        // PRINT / EXPORT PDF
+        // =========================================================================
+        function printPaper() {
+            renderPreviewPaper();
+            setTimeout(() => {
+                window.print();
+            }, 80);
+        }
+
+        // =========================================================================
+        // ACCORDION, MODALS & TOAST HELPERS
+        // =========================================================================
+        function toggleAccordion(bodyId, chevronId) {
+            const body = document.getElementById(bodyId);
+            const chevron = document.getElementById(chevronId);
+            body.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        function openConfirmModal(actionType) {
+            pendingModalAction = actionType;
+            const modal = document.getElementById('confirm-modal');
+            const title = document.getElementById('modal-title');
+            const desc = document.getElementById('modal-desc');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+
+            if (actionType === 'sample') {
+                title.textContent = "Load Sample Question Paper?";
+                desc.textContent = "This will replace your current editor content with the English & Malayalam Science sample paper.";
+                confirmBtn.className = "px-4 py-2 rounded-xl skin-btn-primary font-semibold text-sm transition";
+                confirmBtn.textContent = "Load Sample";
+            } else {
+                title.textContent = "Clear Current Questions?";
+                desc.textContent = "This will clear all questions on the current paper.";
+                confirmBtn.className = "px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition";
+                confirmBtn.textContent = "Clear All";
+            }
+
+            confirmBtn.onclick = executeModalAction;
+            modal.classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            pendingModalAction = null;
+        }
+
+        function executeModalAction() {
+            if (pendingModalAction === 'sample') {
+                const currentId = appState.id;
+                appState = JSON.parse(JSON.stringify(SAMPLE_STATE));
+                appState.id = currentId;
+                showToast("Sample question paper loaded", "success");
+            } else if (pendingModalAction === 'clear') {
+                appState.items = [
+                    {
+                        id: generateId('q'),
+                        type: 'question',
+                        customNo: '',
+                        text: '',
+                        marks: 1,
+                        image: null,
+                        imageWidth: 'medium',
+                        options: []
+                    }
+                ];
+                showToast("Cleared questions", "info");
+            }
+
+            saveActiveState();
+            syncMetaInputs();
+            renderEditorItems();
+            renderPreviewPaper();
+            closeConfirmModal();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `${bgColors[type] || bgColors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 transform translate-y-0 opacity-100`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
