@@ -395,10 +395,6 @@
                         <i data-lucide="file-down" class="w-4 h-4 text-sky-500"></i>
                         <span>Export A4 PDF</span>
                     </button>
-                    <button type="button" onclick="openGeminiKeyModal()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium text-xs transition">
-                        <i data-lucide="key-round" class="w-4 h-4 text-indigo-500"></i>
-                        <span>Gemini API Key</span>
-                    </button>
                 </div>
             </div>
 
@@ -490,10 +486,6 @@
                                     <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
                                     <span>Smart Paper Studio</span>
                                 </span>
-                                <button type="button" id="gemini-key-status-btn" onclick="openGeminiKeyModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition">
-                                    <span id="gemini-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                                    <span id="gemini-status-label">Set Gemini Key</span>
-                                </button>
                             </div>
 
                             <!-- Glass Board & Optional Class Selector Pills Above Search Bar -->
@@ -503,9 +495,6 @@
                                 </button>
                                 <button type="button" id="board-pill-cbse" onclick="selectBoardPill('CBSE')" class="board-pill shrink-0 px-3 py-1 rounded-full backdrop-blur-md bg-white/70 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:border-indigo-300 text-[11px] font-semibold shadow-2xs transition">
                                     CBSE
-                                </button>
-                                <button type="button" id="board-pill-kerala-psc" onclick="selectBoardPill('Kerala PSC')" class="board-pill shrink-0 px-3 py-1 rounded-full backdrop-blur-md bg-white/70 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:border-indigo-300 text-[11px] font-semibold shadow-2xs transition">
-                                    Kerala PSC
                                 </button>
                                 <button type="button" id="board-pill-general" onclick="selectBoardPill('General')" class="board-pill shrink-0 px-3 py-1 rounded-full backdrop-blur-md bg-white/70 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:border-indigo-300 text-[11px] font-semibold shadow-2xs transition">
                                     General
@@ -527,9 +516,6 @@
                                         <option value="Class X">Class X</option>
                                         <option value="Plus One (XI)">Plus One (XI)</option>
                                         <option value="Plus Two (XII)">Plus Two (XII)</option>
-                                        <option value="10th Level (PSC)">10th Level (PSC)</option>
-                                        <option value="Plus Two Level (PSC)">Plus Two Level (PSC)</option>
-                                        <option value="Degree Level (PSC)">Degree Level (PSC)</option>
                                     </select>
                                     <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
                                 </div>
@@ -852,6 +838,7 @@
         </div>
     </div>
 
+    <!-- ===================================================================== -->
     <!-- 5A. HOME SCREEN MOBILE FLOATING PILL NAV (Home, Saved, New, Profile)  -->
     <!-- ===================================================================== -->
     <nav id="home-mobile-nav" class="lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-28px)] max-w-[420px] z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 rounded-3xl px-2 py-1.5 shadow-xl shadow-slate-900/10 flex items-center justify-between gap-1 no-print">
@@ -1550,7 +1537,6 @@
             const pillMap = {
                 'Kerala SCERT': 'board-pill-kerala-scert',
                 'CBSE': 'board-pill-cbse',
-                'Kerala PSC': 'board-pill-kerala-psc',
                 'General': 'board-pill-general'
             };
             Object.entries(pillMap).forEach(([board, id]) => {
@@ -1569,17 +1555,9 @@
         }
 
         function updateGeminiStatusBadge() {
-            const key = getGeminiApiKey();
             const dot = document.getElementById('gemini-status-dot');
             const label = document.getElementById('gemini-status-label');
             if (!dot || !label) return;
-            if (key) {
-                dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-                label.textContent = "Gemini Ready";
-            } else {
-                dot.className = "w-2 h-2 rounded-full bg-amber-400";
-                label.textContent = "Set Gemini Key";
-            }
         }
 
         function openGeminiKeyModal() {
@@ -1649,119 +1627,25 @@
         }
 
         async function callGeminiStructuredPaper(userPrompt, isAppendOnly) {
-            const apiKey = getGeminiApiKey();
-            const modelsToTry = [
-                'gemini-3.5-flash-lite',
-                'gemini-3-flash-preview',
-                'gemini-3.5-flash',
-                'gemini-2.5-flash'
-            ];
+            const response = await fetch('/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userPrompt,
+                    isAppendOnly,
+                    selectedBoard,
+                    selectedClass
+                })
+            });
 
-            const systemPrompt = isAppendOnly
-                ? `You are an expert school teacher creating exam questions for an A4 question paper. Return ONLY valid JSON matching this schema:
-{
-  "items": [
-    { "type": "section", "title": "SECTION TITLE", "subtitle": "Optional instruction" },
-    { "type": "question", "text": "Question text (keep original language/Malayalam if requested)", "marks": 1, "options": ["Option A", "Option B", "Option C", "Option D"] }
-  ]
-}
-For non-MCQ questions, set "options": []. Do not include markdown fences.`
-                : `You are an expert school teacher creating a complete, print-ready A4 exam question paper. Match the requested language (e.g., Malayalam, English, or bilingual). Return ONLY valid JSON matching this exact schema:
-{
-  "examTitle": "EXAMINATION TITLE - 2026",
-  "className": "Class IX",
-  "subject": "Subject Name",
-  "duration": "1½ Hours",
-  "instructions": "1. First 15 minutes is cool-off time.\\n2. Answer all questions.",
-  "items": [
-    { "type": "section", "title": "SECTION A - Objective Questions", "subtitle": "Each carries 1 mark." },
-    { "type": "question", "text": "Question text here", "marks": 1, "options": ["Opt A", "Opt B", "Opt C", "Opt D"] },
-    { "type": "section", "title": "SECTION B - Short Answer Questions", "subtitle": "Each carries 2 marks." },
-    { "type": "question", "text": "Short answer question text", "marks": 2, "options": [] }
-  ]
-}
-For non-MCQ questions, set "options": []. Generate well-structured, realistic academic questions matching the requested marks and topic.`;
-
-            let lastError = null;
-
-            for (let mIdx = 0; mIdx < modelsToTry.length; mIdx++) {
-                const modelName = modelsToTry[mIdx];
-                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-                // Up to 2 attempts per model on transient 503/429 spikes
-                for (let attempt = 0; attempt < 2; attempt++) {
-                    if (mIdx > 0 || attempt > 0) {
-                        setAiLoading(true, `High traffic on server — switching to ${modelName}...`);
-                    }
-
-                    try {
-                        const response = await fetch(endpoint, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                systemInstruction: {
-                                    parts: [{ text: systemPrompt }]
-                                },
-                                contents: [
-                                    { role: 'user', parts: [{ text: `Curriculum/Exam Board: ${selectedBoard}.${selectedClass ? ` Target Class/Level: ${selectedClass}.` : ''} ${userPrompt}` }] }
-                                ],
-                                generationConfig: {
-                                    temperature: 0.5,
-                                    responseMimeType: "application/json"
-                                }
-                            })
-                        });
-
-                        if (!response.ok) {
-                            const errData = await response.json().catch(() => ({}));
-                            const errMsg = (errData.error && errData.error.message) ? errData.error.message : `HTTP ${response.status}`;
-                            lastError = new Error(errMsg);
-
-                            const isTransient = response.status === 503 || response.status === 429 || /high demand|overloaded|unavailable/i.test(errMsg);
-                            const isRetiredOrNotFound = response.status === 404 || /no longer available|not found/i.test(errMsg);
-
-                            if (isRetiredOrNotFound) {
-                                // Skip immediately to the next fallback model
-                                break;
-                            }
-                            if (isTransient) {
-                                if (attempt === 0) {
-                                    await new Promise(r => setTimeout(r, 900));
-                                    continue;
-                                }
-                                // Move to the next model in fallback list
-                                break;
-                            }
-                            // Invalid API key or hard client error -> throw immediately
-                            throw lastError;
-                        }
-
-                        const data = await response.json();
-                        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-                        return JSON.parse(cleaned);
-                    } catch (err) {
-                        lastError = err;
-                        if (!/high demand|overloaded|unavailable|503|429|fetch/i.test(err.message || '')) {
-                            throw err;
-                        }
-                    }
-                }
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(data.error || `HTTP ${response.status}`);
             }
-
-            throw lastError || new Error("All Gemini models are currently busy. Please try again in a few seconds.");
+            return data;
         }
 
         async function runGeminiGeneratePaper(promptText) {
-            const apiKey = getGeminiApiKey();
-            if (!apiKey) {
-                pendingAiPrompt = promptText;
-                pendingAiMode = 'new';
-                openGeminiKeyModal();
-                showToast("Enter your Gemini API key to generate", "info");
-                return;
-            }
-
             setAiLoading(true, `Generating "${promptText.slice(0, 48)}${promptText.length > 48 ? '...' : ''}"`);
 
             try {
@@ -1843,15 +1727,6 @@ For non-MCQ questions, set "options": []. Generate well-structured, realistic ac
         }
 
         async function runGeminiAppendQuestions(promptText) {
-            const apiKey = getGeminiApiKey();
-            if (!apiKey) {
-                pendingAiPrompt = promptText;
-                pendingAiMode = 'append';
-                openGeminiKeyModal();
-                showToast("Enter your Gemini API key first", "info");
-                return;
-            }
-
             const contextSubject = appState?.meta?.subject ? `Subject: ${appState.meta.subject}, Class: ${appState.meta.className}. ` : '';
             setAiLoading(true, "Generating questions with Gemini...");
 
