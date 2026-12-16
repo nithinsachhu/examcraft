@@ -120,17 +120,13 @@
             -webkit-user-select: none;
         }
 
-        /* Mobile Bottom Bar & Floating Pill Layout (< 1024px) */
+        /* Mobile Bottom Floating Pill Clearance (< 1024px) */
         @media (max-width: 1023px) {
-            #editor-static-actions,
-            #preview-static-actions {
-                bottom: 56px !important;
-            }
             #editor-scroll-area {
-                padding-bottom: 148px !important;
+                padding-bottom: 164px !important;
             }
             #preview-scroll-wrapper {
-                padding-bottom: 148px !important;
+                padding-bottom: 164px !important;
             }
         }
 
@@ -398,10 +394,6 @@
                     <button type="button" onclick="downloadPdfPaper()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium text-xs transition">
                         <i data-lucide="file-down" class="w-4 h-4 text-sky-500"></i>
                         <span>Export A4 PDF</span>
-                    </button>
-                    <button type="button" onclick="openGeminiKeyModal()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium text-xs transition">
-                        <i data-lucide="key-round" class="w-4 h-4 text-indigo-500"></i>
-                        <span>Gemini API Key</span>
                     </button>
                 </div>
             </div>
@@ -849,21 +841,21 @@
     <!-- ===================================================================== -->
     <!-- 5A. HOME SCREEN MOBILE FLOATING PILL NAV (Home, Saved, New, Profile)  -->
     <!-- ===================================================================== -->
-    <nav id="home-mobile-nav" class="lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[420px] z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 rounded-3xl px-1.5 py-1.5 shadow-xl shadow-slate-900/10 flex items-center justify-between gap-1 no-print">
-        <button type="button" id="home-pill-home" onclick="navigateTo('home')" class="flex-1 flex items-center justify-center gap-1 py-2 px-1.5 rounded-2xl bg-indigo-600 text-white font-semibold text-[11px] whitespace-nowrap transition">
-            <i data-lucide="home" class="w-3.5 h-3.5 shrink-0"></i>
+    <nav id="home-mobile-nav" class="lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-28px)] max-w-[420px] z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 rounded-3xl px-2 py-1.5 shadow-xl shadow-slate-900/10 flex items-center justify-between gap-1 no-print">
+        <button type="button" id="home-pill-home" onclick="navigateTo('home')" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-2xl bg-indigo-600 text-white font-semibold text-xs transition">
+            <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
             <span>Home</span>
         </button>
-        <button type="button" id="home-pill-saved" onclick="openHistoryModal()" class="flex-1 flex items-center justify-center gap-1 py-2 px-1.5 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-[11px] whitespace-nowrap transition">
-            <i data-lucide="folder" class="w-3.5 h-3.5 shrink-0"></i>
+        <button type="button" id="home-pill-saved" onclick="openHistoryModal()" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-xs transition">
+            <i data-lucide="folder" class="w-4 h-4 shrink-0"></i>
             <span>Saved</span>
         </button>
-        <button type="button" id="home-pill-new" onclick="createBlankPaperAndOpenStudio()" class="flex-1 flex items-center justify-center gap-1 py-2 px-1.5 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-[11px] whitespace-nowrap transition">
-            <i data-lucide="plus-circle" class="w-3.5 h-3.5 shrink-0"></i>
+        <button type="button" id="home-pill-new" onclick="createBlankPaperAndOpenStudio()" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-xs transition">
+            <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i>
             <span>Create New</span>
         </button>
-        <button type="button" id="home-pill-profile" onclick="handleAccountBadgeClick()" class="flex-1 flex items-center justify-center gap-1 py-2 px-1.5 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-[11px] whitespace-nowrap transition">
-            <i data-lucide="user" class="w-3.5 h-3.5 shrink-0"></i>
+        <button type="button" id="home-pill-profile" onclick="handleAccountBadgeClick()" class="flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-xs transition">
+            <i data-lucide="user" class="w-4 h-4 shrink-0"></i>
             <span>Profile</span>
         </button>
     </nav>
@@ -1739,15 +1731,6 @@ For non-MCQ questions, set "options": []. Generate well-structured, realistic ac
         }
 
         async function runGeminiGeneratePaper(promptText) {
-            const apiKey = getGeminiApiKey();
-            if (!apiKey) {
-                pendingAiPrompt = promptText;
-                pendingAiMode = 'new';
-                openGeminiKeyModal();
-                showToast("Enter your Gemini API key to generate", "info");
-                return;
-            }
-
             setAiLoading(true, `Generating "${promptText.slice(0, 48)}${promptText.length > 48 ? '...' : ''}"`);
 
             try {
@@ -1829,15 +1812,6 @@ For non-MCQ questions, set "options": []. Generate well-structured, realistic ac
         }
 
         async function runGeminiAppendQuestions(promptText) {
-            const apiKey = getGeminiApiKey();
-            if (!apiKey) {
-                pendingAiPrompt = promptText;
-                pendingAiMode = 'append';
-                openGeminiKeyModal();
-                showToast("Enter your Gemini API key first", "info");
-                return;
-            }
-
             const contextSubject = appState?.meta?.subject ? `Subject: ${appState.meta.subject}, Class: ${appState.meta.className}. ` : '';
             setAiLoading(true, "Generating questions with Gemini...");
 
