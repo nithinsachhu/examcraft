@@ -501,9 +501,6 @@
                                 <button type="button" id="board-pill-cbse" onclick="selectBoardPill('CBSE')" class="board-pill shrink-0 px-3 py-1 rounded-full backdrop-blur-md bg-white/70 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:border-indigo-300 text-[11px] font-semibold shadow-2xs transition">
                                     CBSE
                                 </button>
-                                <button type="button" id="board-pill-kerala-psc" onclick="selectBoardPill('Kerala PSC')" class="board-pill shrink-0 px-3 py-1 rounded-full backdrop-blur-md bg-white/70 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:border-indigo-300 text-[11px] font-semibold shadow-2xs transition">
-                                    Kerala PSC
-                                </button>
                                 <button type="button" id="board-pill-general" onclick="selectBoardPill('General')" class="board-pill shrink-0 px-3 py-1 rounded-full backdrop-blur-md bg-white/70 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:border-indigo-300 text-[11px] font-semibold shadow-2xs transition">
                                     General
                                 </button>
@@ -524,9 +521,6 @@
                                         <option value="Class X">Class X</option>
                                         <option value="Plus One (XI)">Plus One (XI)</option>
                                         <option value="Plus Two (XII)">Plus Two (XII)</option>
-                                        <option value="10th Level (PSC)">10th Level (PSC)</option>
-                                        <option value="Plus Two Level (PSC)">Plus Two Level (PSC)</option>
-                                        <option value="Degree Level (PSC)">Degree Level (PSC)</option>
                                     </select>
                                     <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
                                 </div>
@@ -1522,7 +1516,6 @@
             const pillMap = {
                 'Kerala SCERT': 'board-pill-kerala-scert',
                 'CBSE': 'board-pill-cbse',
-                'Kerala PSC': 'board-pill-kerala-psc',
                 'General': 'board-pill-general'
             };
             Object.entries(pillMap).forEach(([board, id]) => {
