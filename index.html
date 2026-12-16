@@ -120,13 +120,17 @@
             -webkit-user-select: none;
         }
 
-        /* Mobile Bottom Floating Pill Clearance (< 1024px) */
+        /* Mobile Bottom Bar & Floating Pill Layout (< 1024px) */
         @media (max-width: 1023px) {
+            #editor-static-actions,
+            #preview-static-actions {
+                bottom: 56px !important;
+            }
             #editor-scroll-area {
-                padding-bottom: 164px !important;
+                padding-bottom: 148px !important;
             }
             #preview-scroll-wrapper {
-                padding-bottom: 164px !important;
+                padding-bottom: 148px !important;
             }
         }
 
@@ -395,6 +399,10 @@
                         <i data-lucide="file-down" class="w-4 h-4 text-sky-500"></i>
                         <span>Export A4 PDF</span>
                     </button>
+                    <button type="button" onclick="openGeminiKeyModal()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium text-xs transition">
+                        <i data-lucide="key-round" class="w-4 h-4 text-indigo-500"></i>
+                        <span>Gemini API Key</span>
+                    </button>
                 </div>
             </div>
 
@@ -420,9 +428,12 @@
 
             <!-- UNIFIED MOBILE TOP BAR (Same Minimal Frosted Glass Style on All Views) -->
             <header class="lg:hidden sticky top-0 z-30 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-slate-200/60 dark:border-slate-800/60 px-4 h-14 flex items-center justify-between gap-2 no-print">
-                <div class="flex items-center gap-2.5 min-w-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button type="button" id="mobile-back-home-btn" onclick="navigateTo('home')" aria-label="Back to Home" class="hidden w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0 active:scale-95 transition">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </button>
                     <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2 min-w-0">
-                        <div class="w-8 h-8 rounded-xl ai-brand-gradient text-white flex items-center justify-center shadow-sm shrink-0">
+                        <div id="mobile-brand-icon" class="w-8 h-8 rounded-xl ai-brand-gradient text-white flex items-center justify-center shadow-sm shrink-0">
                             <i data-lucide="sparkles" class="w-4 h-4"></i>
                         </div>
                         <div class="flex items-center gap-1.5">
@@ -777,15 +788,15 @@
                             </div>
                         </div>
 
-                        <!-- Floating/Pinned Add Question & Section Action Bar -->
-                        <div id="editor-static-actions" class="fixed lg:static bottom-[76px] inset-x-0 z-30 px-4 lg:px-5 py-2.5 bg-slate-50/90 dark:bg-slate-950/90 lg:bg-white lg:dark:bg-slate-900 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 no-print">
-                            <div class="max-w-[408px] lg:max-w-none mx-auto grid grid-cols-2 gap-2.5">
-                                <button type="button" onclick="addQuestion()" class="h-11 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition">
-                                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <!-- Docked Add Question & Section Action Bar (Flush above Studio Tab Bar on Mobile) -->
+                        <div id="editor-static-actions" class="fixed lg:static bottom-[56px] inset-x-0 z-30 px-3 py-2.5 sm:px-5 sm:py-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] no-print">
+                            <div class="grid grid-cols-2 gap-2.5 sm:gap-3 w-full">
+                                <button type="button" onclick="addQuestion()" class="h-12 px-3 sm:px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition">
+                                    <i data-lucide="plus-circle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                                     <span>Add Question</span>
                                 </button>
-                                <button type="button" onclick="addSection()" class="h-11 px-4 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-[0.99] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
-                                    <i data-lucide="folder-plus" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                                <button type="button" onclick="addSection()" class="h-12 px-3 sm:px-4 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-[0.99] text-slate-800 dark:text-slate-100 border-2 border-dashed border-slate-300 dark:border-slate-600 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                                    <i data-lucide="folder-plus" class="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600 dark:text-indigo-400"></i>
                                     <span>Add Section</span>
                                 </button>
                             </div>
@@ -822,14 +833,12 @@
                             </div>
                         </div>
 
-                        <!-- Mobile Download PDF Bar (Above Floating Bottom Pill) -->
-                        <div id="preview-static-actions" class="hidden lg:hidden fixed bottom-[76px] inset-x-0 z-30 px-4 py-2.5 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 no-print">
-                            <div class="max-w-[408px] mx-auto">
-                                <button type="button" onclick="downloadPdfPaper()" class="w-full h-11 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition">
-                                    <i data-lucide="file-down" class="w-4 h-4"></i>
-                                    <span>Download A4 PDF</span>
-                                </button>
-                            </div>
+                        <!-- Mobile Download PDF Bar (Flush above Studio Tab Bar) -->
+                        <div id="preview-static-actions" class="hidden lg:hidden fixed bottom-[56px] inset-x-0 z-30 px-3 py-2.5 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] no-print">
+                            <button type="button" onclick="downloadPdfPaper()" class="w-full h-12 px-4 rounded-2xl bg-emerald-400 hover:bg-emerald-300 active:scale-[0.99] text-slate-950 font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition">
+                                <i data-lucide="file-down" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                                <span>Download PDF</span>
+                            </button>
                         </div>
                     </section>
                 </div>
@@ -838,25 +847,41 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 5. UNIFIED MOBILE FLOATING BOTTOM PILL NAVIGATION (ALL MOBILE VIEWS)  -->
+    <!-- 5A. HOME SCREEN MOBILE FLOATING PILL NAV (Home, Saved, New, Profile)  -->
     <!-- ===================================================================== -->
-    <nav id="mobile-floating-nav" class="lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-32px)] max-w-[408px] z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 rounded-3xl px-2.5 py-1.5 shadow-xl shadow-slate-900/10 flex items-center justify-between no-print">
-        <button type="button" id="mob-nav-home" onclick="navigateTo('home')" class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-2xl bg-indigo-600 text-white font-semibold text-xs transition">
-            <i data-lucide="home" class="w-4 h-4"></i>
+    <nav id="home-mobile-nav" class="lg:hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[420px] z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 rounded-3xl px-1.5 py-1.5 shadow-xl shadow-slate-900/10 flex items-center justify-between gap-1 no-print">
+        <button type="button" id="home-pill-home" onclick="navigateTo('home')" class="flex-1 flex items-center justify-center gap-1 py-2 px-1.5 rounded-2xl bg-indigo-600 text-white font-semibold text-[11px] whitespace-nowrap transition">
+            <i data-lucide="home" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Home</span>
         </button>
-        <button type="button" id="mob-nav-edit" onclick="navigateTo('studio', 'edit')" class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-xs transition">
-            <i data-lucide="edit-3" class="w-4 h-4"></i>
-            <span>Editor</span>
-        </button>
-        <button type="button" id="mob-nav-preview" onclick="navigateTo('studio', 'preview')" class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-xs transition">
-            <i data-lucide="eye" class="w-4 h-4"></i>
-            <span>Preview</span>
-        </button>
-        <button type="button" id="mob-nav-saved" onclick="openHistoryModal()" class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-xs transition">
-            <i data-lucide="folder" class="w-4 h-4"></i>
+        <button type="button" id="home-pill-saved" onclick="openHistoryModal()" class="flex-1 flex items-center justify-center gap-1 py-2 px-1.5 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-[11px] whitespace-nowrap transition">
+            <i data-lucide="folder" class="w-3.5 h-3.5 shrink-0"></i>
             <span>Saved</span>
         </button>
+        <button type="button" id="home-pill-new" onclick="createBlankPaperAndOpenStudio()" class="flex-1 flex items-center justify-center gap-1 py-2 px-1.5 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-[11px] whitespace-nowrap transition">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Create New</span>
+        </button>
+        <button type="button" id="home-pill-profile" onclick="handleAccountBadgeClick()" class="flex-1 flex items-center justify-center gap-1 py-2 px-1.5 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-[11px] whitespace-nowrap transition">
+            <i data-lucide="user" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Profile</span>
+        </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- 5B. STUDIO SCREEN MOBILE DOCKED BOTTOM TAB BAR (Edit Questions / Live Preview) -->
+    <!-- ===================================================================== -->
+    <nav id="studio-mobile-nav" class="hidden lg:hidden fixed bottom-0 inset-x-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_15px_rgba(0,0,0,0.04)] z-40 no-print">
+        <div class="grid grid-cols-2 h-14">
+            <button type="button" id="tab-btn-edit" onclick="setMobileStudioSubTab('edit')" class="flex flex-col items-center justify-center gap-0.5 text-indigo-600 dark:text-indigo-400 font-semibold border-t-2 border-indigo-600 dark:border-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/30 transition">
+                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                <span class="text-[11px]">Edit Questions</span>
+            </button>
+            <button type="button" id="tab-btn-preview" onclick="setMobileStudioSubTab('preview')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium border-t-2 border-transparent hover:text-slate-800 dark:hover:text-slate-200 transition">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+                <span class="text-[11px]">Live Preview</span>
+            </button>
+        </div>
     </nav>
 
     <!-- Hidden Off-screen Sandbox for Measuring Question Block Heights -->
@@ -1251,17 +1276,29 @@
             const homeView = document.getElementById('view-home');
             const studioView = document.getElementById('view-studio');
             const mobileStudioControls = document.getElementById('mobile-studio-controls');
+            const homeMobileNav = document.getElementById('home-mobile-nav');
+            const studioMobileNav = document.getElementById('studio-mobile-nav');
+            const backHomeBtn = document.getElementById('mobile-back-home-btn');
+            const brandIcon = document.getElementById('mobile-brand-icon');
 
             if (view === 'home') {
                 homeView.classList.remove('hidden');
                 studioView.classList.add('hidden');
                 if (mobileStudioControls) mobileStudioControls.classList.add('hidden');
+                if (homeMobileNav) homeMobileNav.classList.remove('hidden');
+                if (studioMobileNav) studioMobileNav.classList.add('hidden');
+                if (backHomeBtn) backHomeBtn.classList.add('hidden');
+                if (brandIcon) brandIcon.classList.remove('hidden');
                 renderHomeDashboard();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
                 homeView.classList.add('hidden');
                 studioView.classList.remove('hidden');
                 if (mobileStudioControls) mobileStudioControls.classList.remove('hidden');
+                if (homeMobileNav) homeMobileNav.classList.add('hidden');
+                if (studioMobileNav) studioMobileNav.classList.remove('hidden');
+                if (backHomeBtn) backHomeBtn.classList.remove('hidden');
+                if (brandIcon) brandIcon.classList.add('hidden');
 
                 syncMetaInputs();
                 renderEditorItems();
@@ -1322,17 +1359,17 @@
                 deskStudio.className = currentView === 'studio' ? activeDeskClass : inactiveDeskClass;
             }
 
-            // Mobile floating bottom pill highlight
-            const mobHome = document.getElementById('mob-nav-home');
-            const mobEdit = document.getElementById('mob-nav-edit');
-            const mobPreview = document.getElementById('mob-nav-preview');
-            const activeMob = "flex-1 flex items-center justify-center gap-1.5 py-2 rounded-2xl bg-indigo-600 text-white font-semibold text-xs transition";
-            const inactiveMob = "flex-1 flex items-center justify-center gap-1.5 py-2 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-xs transition";
-
-            if (mobHome && mobEdit && mobPreview) {
-                mobHome.className = currentView === 'home' ? activeMob : inactiveMob;
-                mobEdit.className = (currentView === 'studio' && currentMobileStudioSubTab === 'edit') ? activeMob : inactiveMob;
-                mobPreview.className = (currentView === 'studio' && currentMobileStudioSubTab === 'preview') ? activeMob : inactiveMob;
+            // Studio 2-tab bottom bar highlight (matching first HTML)
+            const tabEdit = document.getElementById('tab-btn-edit');
+            const tabPreview = document.getElementById('tab-btn-preview');
+            if (tabEdit && tabPreview) {
+                if (currentMobileStudioSubTab === 'edit') {
+                    tabEdit.className = "flex flex-col items-center justify-center gap-0.5 text-indigo-600 dark:text-indigo-400 font-semibold border-t-2 border-indigo-600 dark:border-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/30 transition";
+                    tabPreview.className = "flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium border-t-2 border-transparent hover:text-slate-800 dark:hover:text-slate-200 transition";
+                } else {
+                    tabPreview.className = "flex flex-col items-center justify-center gap-0.5 text-indigo-600 dark:text-indigo-400 font-semibold border-t-2 border-indigo-600 dark:border-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/30 transition";
+                    tabEdit.className = "flex flex-col items-center justify-center gap-0.5 text-slate-500 dark:text-slate-400 font-medium border-t-2 border-transparent hover:text-slate-800 dark:hover:text-slate-200 transition";
+                }
             }
         }
 
@@ -1526,17 +1563,9 @@
         }
 
         function updateGeminiStatusBadge() {
-            const key = getGeminiApiKey();
             const dot = document.getElementById('gemini-status-dot');
             const label = document.getElementById('gemini-status-label');
             if (!dot || !label) return;
-            if (key) {
-                dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-                label.textContent = "Gemini Ready";
-            } else {
-                dot.className = "w-2 h-2 rounded-full bg-amber-400";
-                label.textContent = "Set Gemini Key";
-            }
         }
 
         function openGeminiKeyModal() {
@@ -1606,25 +1635,119 @@
         }
 
         async function callGeminiStructuredPaper(userPrompt, isAppendOnly) {
-            const response = await fetch('/api/generate', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    userPrompt,
-                    isAppendOnly,
-                    selectedBoard,
-                    selectedClass
-                })
-            });
+            const apiKey = getGeminiApiKey();
+            const modelsToTry = [
+                'gemini-3.5-flash-lite',
+                'gemini-3-flash-preview',
+                'gemini-3.5-flash',
+                'gemini-2.5-flash'
+            ];
 
-            const data = await response.json().catch(() => ({}));
-            if (!response.ok) {
-                throw new Error(data.error || `HTTP ${response.status}`);
+            const systemPrompt = isAppendOnly
+                ? `You are an expert school teacher creating exam questions for an A4 question paper. Return ONLY valid JSON matching this schema:
+{
+  "items": [
+    { "type": "section", "title": "SECTION TITLE", "subtitle": "Optional instruction" },
+    { "type": "question", "text": "Question text (keep original language/Malayalam if requested)", "marks": 1, "options": ["Option A", "Option B", "Option C", "Option D"] }
+  ]
+}
+For non-MCQ questions, set "options": []. Do not include markdown fences.`
+                : `You are an expert school teacher creating a complete, print-ready A4 exam question paper. Match the requested language (e.g., Malayalam, English, or bilingual). Return ONLY valid JSON matching this exact schema:
+{
+  "examTitle": "EXAMINATION TITLE - 2026",
+  "className": "Class IX",
+  "subject": "Subject Name",
+  "duration": "1½ Hours",
+  "instructions": "1. First 15 minutes is cool-off time.\\n2. Answer all questions.",
+  "items": [
+    { "type": "section", "title": "SECTION A - Objective Questions", "subtitle": "Each carries 1 mark." },
+    { "type": "question", "text": "Question text here", "marks": 1, "options": ["Opt A", "Opt B", "Opt C", "Opt D"] },
+    { "type": "section", "title": "SECTION B - Short Answer Questions", "subtitle": "Each carries 2 marks." },
+    { "type": "question", "text": "Short answer question text", "marks": 2, "options": [] }
+  ]
+}
+For non-MCQ questions, set "options": []. Generate well-structured, realistic academic questions matching the requested marks and topic.`;
+
+            let lastError = null;
+
+            for (let mIdx = 0; mIdx < modelsToTry.length; mIdx++) {
+                const modelName = modelsToTry[mIdx];
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+                // Up to 2 attempts per model on transient 503/429 spikes
+                for (let attempt = 0; attempt < 2; attempt++) {
+                    if (mIdx > 0 || attempt > 0) {
+                        setAiLoading(true, `High traffic on server — switching to ${modelName}...`);
+                    }
+
+                    try {
+                        const response = await fetch(endpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                systemInstruction: {
+                                    parts: [{ text: systemPrompt }]
+                                },
+                                contents: [
+                                    { role: 'user', parts: [{ text: `Curriculum/Exam Board: ${selectedBoard}.${selectedClass ? ` Target Class/Level: ${selectedClass}.` : ''} ${userPrompt}` }] }
+                                ],
+                                generationConfig: {
+                                    temperature: 0.5,
+                                    responseMimeType: "application/json"
+                                }
+                            })
+                        });
+
+                        if (!response.ok) {
+                            const errData = await response.json().catch(() => ({}));
+                            const errMsg = (errData.error && errData.error.message) ? errData.error.message : `HTTP ${response.status}`;
+                            lastError = new Error(errMsg);
+
+                            const isTransient = response.status === 503 || response.status === 429 || /high demand|overloaded|unavailable/i.test(errMsg);
+                            const isRetiredOrNotFound = response.status === 404 || /no longer available|not found/i.test(errMsg);
+
+                            if (isRetiredOrNotFound) {
+                                // Skip immediately to the next fallback model
+                                break;
+                            }
+                            if (isTransient) {
+                                if (attempt === 0) {
+                                    await new Promise(r => setTimeout(r, 900));
+                                    continue;
+                                }
+                                // Move to the next model in fallback list
+                                break;
+                            }
+                            // Invalid API key or hard client error -> throw immediately
+                            throw lastError;
+                        }
+
+                        const data = await response.json();
+                        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+                        return JSON.parse(cleaned);
+                    } catch (err) {
+                        lastError = err;
+                        if (!/high demand|overloaded|unavailable|503|429|fetch/i.test(err.message || '')) {
+                            throw err;
+                        }
+                    }
+                }
             }
-            return data;
+
+            throw lastError || new Error("All Gemini models are currently busy. Please try again in a few seconds.");
         }
 
         async function runGeminiGeneratePaper(promptText) {
+            const apiKey = getGeminiApiKey();
+            if (!apiKey) {
+                pendingAiPrompt = promptText;
+                pendingAiMode = 'new';
+                openGeminiKeyModal();
+                showToast("Enter your Gemini API key to generate", "info");
+                return;
+            }
+
             setAiLoading(true, `Generating "${promptText.slice(0, 48)}${promptText.length > 48 ? '...' : ''}"`);
 
             try {
@@ -1706,6 +1829,15 @@
         }
 
         async function runGeminiAppendQuestions(promptText) {
+            const apiKey = getGeminiApiKey();
+            if (!apiKey) {
+                pendingAiPrompt = promptText;
+                pendingAiMode = 'append';
+                openGeminiKeyModal();
+                showToast("Enter your Gemini API key first", "info");
+                return;
+            }
+
             const contextSubject = appState?.meta?.subject ? `Subject: ${appState.meta.subject}, Class: ${appState.meta.className}. ` : '';
             setAiLoading(true, "Generating questions with Gemini...");
 
